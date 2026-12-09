@@ -1,7 +1,13 @@
 import os, sqlite3
 from functools import wraps
 from flask import Flask, g, render_template, request, redirect, url_for, session, flash, abort
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
+
+import defect_flow
+import defects
+import migrate
+import reporting
+import seed
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("TASKFLOW_DB", os.path.join(BASE, "jira-demo.db"))
@@ -20,6 +26,8 @@ TRANSITIONS = {
     "Rejected": [("Development", "admin")],
 }
 DEFECT_FROM = {"Testing", "Retest"}
+SEVERITIES = defect_flow.SEVERITIES
+PRIORITIES = defect_flow.PRIORITIES
 
 # ---------- DB ----------
 def db():
@@ -34,16 +42,15 @@ def close_db(_):
     d = g.pop("db", None)
     if d: d.close()
 
-def init_db():
+def init_db(with_demo=False):
     con = sqlite3.connect(DB)
-    con.executescript(open(os.path.join(BASE, "schema.sql"), encoding="utf-8").read())
-    if not con.execute("SELECT 1 FROM users").fetchone():
-        for u, n, p, r in [("admin", "Yönetici", "admin123", "admin"),
-                           ("dev1", "Ali Yılmaz", "dev123", "developer"),
-                           ("dev2", "Ayşe Demir", "dev123", "developer"),
-                           ("qa1", "Mehmet Kaya", "qa123", "qa")]:
-            con.execute("INSERT INTO users(username,full_name,password_hash,role) VALUES(?,?,?,?)",
-                        (u, n, generate_password_hash(p), r))
+    migrate.upgrade(con)          # eski (v1) veritabanını v2 şemasına taşır
+    with open(os.path.join(BASE, "schema.sql"), encoding="utf-8") as fh:
+        con.executescript(fh.read())
+    seed.ensure_roles(con)
+    seed.ensure_users(con)
+    if with_demo:                 # ilk çalıştırmada sabit proje + örnek veri (Issue #34)
+        seed.seed_demo(con)
     con.commit(); con.close()
 
 # ---------- Auth ----------
@@ -123,7 +130,8 @@ def task(tid):
     hist = db().execute("SELECT h.*, u.full_name FROM history h LEFT JOIN users u ON u.id=h.user_id WHERE task_id=? ORDER BY h.id DESC", (tid,)).fetchall()
     devs = db().execute("SELECT * FROM users WHERE role='developer'").fetchall()
     can_defect = t["status"] in DEFECT_FROM and g.user["role"] in ("qa", "admin")
-    return render_template("task.html", t=t, defects=defects, hist=hist, moves=allowed_moves(t), can_defect=can_defect, devs=devs)
+    modules = db().execute("SELECT * FROM modules ORDER BY name").fetchall()
+    return render_template("task.html", t=t, defects=defects, hist=hist, moves=allowed_moves(t), can_defect=can_defect, devs=devs, modules=modules, severities=SEVERITIES, priorities=PRIORITIES)
 
 @app.post("/tasks/<int:tid>/move")
 def move(tid):
@@ -132,28 +140,14 @@ def move(tid):
     if target not in allowed_moves(t):
         abort(403)
     d = db()
-    if t["status"] == "Fix":          # düzeltme tamam -> açık hatalar 'Fixed'
-        d.execute("UPDATE defects SET status='Fixed', fixed_at=CURRENT_TIMESTAMP WHERE task_id=? AND status='Open'", (tid,))
+    if t["status"] == "Fix":          # düzeltme tamam -> açık hatalar 'Test Bekliyor'
+        d.execute("UPDATE defects SET status='Test Bekliyor', fixed_at=CURRENT_TIMESTAMP WHERE task_id=? AND status IN ('Açık','İnceleniyor','Tekrar Açıldı')", (tid,))
     if target == "QA Approved":
-        d.execute("UPDATE defects SET status='Closed' WHERE task_id=? AND status!='Closed'", (tid,))
+        d.execute("UPDATE defects SET status='Kapandı', closed_at=CURRENT_TIMESTAMP WHERE task_id=? AND status!='Kapandı'", (tid,))
     extra = ", live_at=CURRENT_TIMESTAMP" if target == "Live" else ""
     d.execute(f"UPDATE tasks SET status=?, updated_at=CURRENT_TIMESTAMP{extra} WHERE id=?", (target, tid))
     log(tid, t["status"], target, request.form.get("note", ""))
     d.commit()
-    return redirect(url_for("task", tid=tid))
-
-@app.post("/tasks/<int:tid>/defect")
-@roles("qa")
-def add_defect(tid):
-    t = db().execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone() or abort(404)
-    if t["status"] not in DEFECT_FROM:
-        abort(403)
-    f = request.form
-    db().execute("INSERT INTO defects(task_id,title,description,severity,reporter_id) VALUES(?,?,?,?,?)",
-                 (tid, f["title"], f["description"], f["severity"], g.user["id"]))
-    db().execute("UPDATE tasks SET status='Defect', updated_at=CURRENT_TIMESTAMP WHERE id=?", (tid,))
-    log(tid, t["status"], "Defect", f"Hata: {f['title']} ({f['severity']})")
-    db().commit()
     return redirect(url_for("task", tid=tid))
 
 @app.post("/tasks/<int:tid>/assign")
@@ -164,31 +158,10 @@ def assign(tid):
     db().commit()
     return redirect(url_for("task", tid=tid))
 
-@app.route("/reports")
-def reports():
-    d = db()
-    one = lambda q: d.execute(q).fetchone()[0]
-    by_status = d.execute("SELECT status, COUNT(*) c FROM tasks GROUP BY status").fetchall()
-    by_sev = d.execute("SELECT severity, COUNT(*) c FROM defects GROUP BY severity").fetchall()
-    by_dev = d.execute("""SELECT u.full_name, COUNT(DISTINCT t.id) tasks, COUNT(df.id) defects,
-        ROUND(1.0*COUNT(df.id)/MAX(COUNT(DISTINCT t.id),1),2) per_task
-        FROM users u LEFT JOIN tasks t ON t.assignee_id=u.id LEFT JOIN defects df ON df.task_id=t.id
-        WHERE u.role='developer' GROUP BY u.id""").fetchall()
-    total = one("SELECT COUNT(*) FROM tasks")
-    passed = one("SELECT COUNT(*) FROM tasks WHERE status IN ('QA Approved','Live')")
-    clean = one("""SELECT COUNT(*) FROM tasks t WHERE status IN ('QA Approved','Live')
-                   AND NOT EXISTS(SELECT 1 FROM defects WHERE task_id=t.id)""")
-    rejected = one("SELECT COUNT(*) FROM tasks WHERE status='Rejected'")
-    kpi = {
-        "total": total, "live": one("SELECT COUNT(*) FROM tasks WHERE status='Live'"),
-        "open_defects": one("SELECT COUNT(*) FROM defects WHERE status='Open'"),
-        "all_defects": one("SELECT COUNT(*) FROM defects"),
-        "first_pass": round(100 * clean / passed) if passed else 0,
-        "approval": round(100 * passed / (passed + rejected)) if passed + rejected else 0,
-        "avg_fix": d.execute("SELECT ROUND(AVG((julianday(fixed_at)-julianday(created_at))*24),1) FROM defects WHERE fixed_at IS NOT NULL").fetchone()[0],
-    }
-    return render_template("reports.html", by_status=by_status, by_sev=by_sev, by_dev=by_dev, kpi=kpi)
+defects.register(app, db, log, roles)
+reporting.register(app, db)
+
 
 if __name__ == "__main__":
-    init_db()
+    init_db(with_demo=os.environ.get("TASKFLOW_SEED", "1") != "0")
     app.run(debug=True)

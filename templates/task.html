@@ -20,13 +20,20 @@
 
   {% if can_defect %}
   <form method="post" action="{{ url_for('add_defect', tid=t.id) }}" class="card"><h3>Defect Aç</h3>
-    <label>Başlık<input name="title" required></label>
-    <label>Açıklama / adımlar<textarea name="description" rows="3"></textarea></label>
-    <label>Önem<select name="severity"><option>Minor</option><option selected>Major</option><option>Critical</option></select></label>
+    <label>Başlık *<input name="title" required maxlength="200"></label>
+    <label>Tekrarlama adımları *<textarea name="description" rows="3" required></textarea></label>
+    <div class="row">
+      <label>Önem *<select name="severity">{% for s in severities %}<option {{ 'selected' if s=='Major' }}>{{ s }}</option>{% endfor %}</select></label>
+      <label>Öncelik *<select name="priority">{% for p in priorities %}<option {{ 'selected' if p=='Medium' }}>{{ p }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="row">
+      <label>Modül<select name="module_id"><option value="">-- Seçiniz --</option>{% for m in modules %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select></label>
+      <label>Atanan developer<select name="assignee_id"><option value="">Task'taki developer</option>{% for d in devs %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}</select></label>
+    </div>
     <button class="btn danger">Defect olarak bildir</button></form>{% endif %}
 
   <div class="card"><h3>Defect'ler ({{ defects|length }})</h3>
-  {% for d in defects %}<div class="item"><b>{{ d.title }}</b> <span class="tag sev-{{ d.severity }}">{{ d.severity }}</span>
+  {% for d in defects %}<div class="item"><a href="{{ url_for('defect_detail', did=d.id) }}"><b>#{{ d.id }} {{ d.title }}</b></a> <span class="tag sev-{{ d.severity }}">{{ d.severity }}</span>
     <span class="tag">{{ d.status }}</span><br><small>{{ d.reporter }} · {{ d.created_at }}</small><p>{{ d.description }}</p></div>
   {% else %}<p class="muted">Defect yok.</p>{% endfor %}</div>
 </div>

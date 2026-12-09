@@ -1,23 +1,35 @@
 {% extends "base.html" %}{% block body %}
-<h2>Kalite Raporları</h2>
+<h2>Kalite Raporları{% if filtered %} <small>({{ start or '…' }} – {{ end or '…' }})</small>{% endif %}</h2>
+<form method="get" class="card filters no-print">
+  <label>Başlangıç<input type="date" name="start" value="{{ start }}"></label>
+  <label>Bitiş<input type="date" name="end" value="{{ end }}"></label>
+  <div class="row"><button class="btn">Uygula</button>
+    <a class="btn ghost" href="{{ url_for('reports') }}">Temizle</a>
+    <a class="btn ghost" href="{{ url_for('reports_csv', start=start, end=end) }}">CSV indir</a></div>
+  <small class="muted">PDF için tarayıcıdan Yazdır → "PDF olarak kaydet" kullanın (menü ve filtreler yazdırılmaz).</small>
+</form>
 <div class="kpis">
   <div class="card kpi"><b>{{ kpi.total }}</b>Toplam Task</div>
   <div class="card kpi"><b>{{ kpi.live }}</b>Canlıdaki</div>
   <div class="card kpi"><b>{{ kpi.all_defects }}</b>Toplam Defect</div>
-  <div class="card kpi"><b>{{ kpi.open_defects }}</b>Açık Defect</div>
+  <div class="card kpi"><b>{{ kpi.open_defects }}</b>Kapanmamış Defect</div>
   <div class="card kpi"><b>%{{ kpi.first_pass }}</b>İlk Seferde Geçme</div>
   <div class="card kpi"><b>%{{ kpi.approval }}</b>QA Onay Oranı</div>
   <div class="card kpi"><b>{{ kpi.avg_fix if kpi.avg_fix is not none else '—' }}</b>Ort. Düzeltme (saat)</div>
 </div>
 <div class="grid2">
+<div class="card chart"><h3>Önem Derecesine Göre Defect (Pasta)</h3>{{ pie or 'Veri yok.' }}</div>
+<div class="card chart"><h3>Modül Bazlı Defect Yoğunluğu (Çubuk)</h3>{{ bar_module or 'Veri yok.' }}</div>
+</div>
+<div class="grid2">
+<div class="card chart"><h3>Developer Bazlı Çözülen Defect (Çubuk)</h3>{{ bar_dev or 'Veri yok.' }}</div>
 <div class="card"><h3>Durumlara Göre Task</h3>
 {% set mx = (by_status|map(attribute='c')|max) if by_status else 1 %}
-{% for r in by_status %}<div class="bar"><span>{{ r.status }}</span><i style="width:{{ 100*r.c/mx }}%"></i><em>{{ r.c }}</em></div>{% endfor %}</div>
-<div class="card"><h3>Önem Derecesine Göre Defect</h3>
-{% set mx2 = (by_sev|map(attribute='c')|max) if by_sev else 1 %}
-{% for r in by_sev %}<div class="bar"><span>{{ r.severity }}</span><i style="width:{{ 100*r.c/mx2 }}%"></i><em>{{ r.c }}</em></div>
+{% for r in by_status %}<div class="bar"><span>{{ r.status }}</span><i style="width:{{ 100*r.c/mx }}%"></i><em>{{ r.c }}</em></div>
 {% else %}<p class="muted">Veri yok.</p>{% endfor %}</div>
 </div>
+<div class="card chart"><h3>Günlük Defect Trendi: Açılan / Düzeltilen / Kapanan (Çizgi)</h3>{{ line or 'Seçilen aralıkta olay yok.' }}
+{% if trend_trimmed %}<small class="muted">Aralık uzun olduğu için son 92 gün gösteriliyor.</small>{% endif %}</div>
 <div class="card"><h3>Developer Bazında Kalite</h3>
 <table><tr><th>Developer</th><th>Task</th><th>Defect</th><th>Task başına defect</th></tr>
 {% for r in by_dev %}<tr><td>{{ r.full_name }}</td><td>{{ r.tasks }}</td><td>{{ r.defects }}</td><td>{{ r.per_task }}</td></tr>{% endfor %}</table></div>

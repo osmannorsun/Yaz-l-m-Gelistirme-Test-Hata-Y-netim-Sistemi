@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}
+<div class="grid"><div>
+<div class="card"><h2>Defect #{{ d.id }} {{ d.title }}</h2>
+<p><span class="tag">{{ d.status }}</span> <span class="tag sev-{{ d.severity }}">{{ d.severity }}</span>
+<span class="tag">Öncelik: {{ d.priority }}</span>
+{% if d.environment == 'Canlı Ortam' %}<span class="tag prod">Canlı Ortam</span>{% else %}<span class="tag">{{ d.environment }}</span>{% endif %}</p>
+<p>Task: <a href="{{ url_for('task', tid=d.task_id) }}">#{{ d.task_id }} {{ d.task_title }}</a> ({{ d.task_status }}) ·
+Modül: <b>{{ d.module or '—' }}</b> · Atanan: <b>{{ d.assignee or 'Atanmamış' }}</b> · Bildiren: {{ d.reporter or '—' }}</p>
+<h4>Tekrarlama adımları</h4><p>{{ d.description or '—' }}</p>
+<small>Açılış: {{ d.created_at }} · Düzeltme: {{ d.fixed_at or '—' }} · Kapanış: {{ d.closed_at or '—' }}</small>
+{% if moves %}<form method="post" action="{{ url_for('defect_move', did=d.id) }}" class="row">
+{% for m in moves %}<button class="btn {{ 'danger' if m=='Tekrar Açıldı' }}" name="target" value="{{ m }}">→ {{ m }}</button>{% endfor %}</form>{% endif %}
+{% if g.user.role == 'admin' %}<form method="post" action="{{ url_for('defect_assign', did=d.id) }}" class="row">
+<select name="assignee_id"><option value="">Atanmamış</option>{% for u in devs %}<option value="{{ u.id }}" {{ 'selected' if u.id==d.assignee_id }}>{{ u.full_name }}</option>{% endfor %}</select>
+<button class="btn ghost">Ata</button></form>{% endif %}
+</div>
+<div class="card" id="ai"><h3>Yapay Zeka Analizi</h3>
+{% if ai %}<table>
+<tr><th>Önerilen önem</th><td>{{ ai.severity }}</td></tr>
+<tr><th>Önerilen öncelik</th><td>{{ ai.priority }}</td></tr>
+<tr><th>Olası modül</th><td>{{ ai.module or '—' }}</td></tr>
+<tr><th>Mükerrer ihtimali</th><td>{% if ai.duplicate_of %}<a href="{{ url_for('defect_detail', did=ai.duplicate_of) }}">#{{ ai.duplicate_of }} {{ ai.duplicate_title }}</a>{% else %}Benzer kayıt bulunamadı{% endif %}</td></tr>
+<tr><th>Olası neden</th><td>{{ ai.analysis }}</td></tr>
+<tr><th>Çözüm önerisi</th><td>{{ ai.suggestion }}</td></tr></table>
+{% else %}<p class="muted">Henüz analiz yapılmadı.</p>{% endif %}
+{% if can_analyze %}<form method="post" action="{{ url_for('defect_analyze', did=d.id) }}"><button class="btn ghost">{{ 'Yeniden analiz et' if ai else 'AI ile analiz et' }}</button></form>{% endif %}
+</div></div></div>{% endblock %}

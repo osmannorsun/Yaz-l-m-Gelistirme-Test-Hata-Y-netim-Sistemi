@@ -52,3 +52,15 @@ def db_one(sql, *args):
         return con.execute(sql, args).fetchone()
     finally:
         con.close()
+
+
+@pytest.fixture
+def seeded(admin):
+    """Admin oturumu açık, örnek proje verisi yüklü istemci (Issue #34/#35)."""
+    import sqlite3
+    import seed
+    con = sqlite3.connect(_tmp.name)
+    seed.seed_demo(con)
+    con.commit()
+    con.close()
+    return admin

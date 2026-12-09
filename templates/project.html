@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h2>Sabit Proje Senaryosu</h2>
+{% for p in projects %}<div class="card"><h3>{{ p.name }}</h3><p>{{ p.description }}</p></div>
+{% else %}<div class="card"><p class="muted">Örnek veri yüklenmemiş. Komut: <code>python seed.py</code></p></div>{% endfor %}
+<div class="grid2">
+<div class="card"><h3>Modüller ({{ modules|length }})</h3>
+<table><tr><th>Modül</th><th>Defect</th></tr>{% for m in modules %}<tr><td>{{ m.name }}</td><td>{{ m.defect_count }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Rol tanımları ({{ role_defs|length }})</h3>
+<table><tr><th>Rol</th><th>Açıklama</th></tr>{% for r in role_defs %}<tr><td><b>{{ r.title }}</b> <small>({{ r.name }})</small></td><td>{{ r.description }}</td></tr>{% endfor %}</table></div>
+</div>
+<div class="card"><h3>Test senaryoları ({{ scenarios|length }})</h3>
+<table><tr><th>Kod</th><th>Modül</th><th>Senaryo</th><th>Beklenen sonuç</th></tr>
+{% for s in scenarios %}<tr><td>{{ s.code }}</td><td>{{ s.module }}</td><td>{{ s.title }}</td><td>{{ s.expected }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Kullanıcılar</h3><table><tr><th>Kullanıcı</th><th>Ad</th><th>Rol</th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

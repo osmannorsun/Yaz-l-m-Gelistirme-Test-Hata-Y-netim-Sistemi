@@ -1,0 +1,5 @@
+Defect sayısı: 2013
+Liste (filtresiz)      ort=   1.7 ms  en yavaş=  12.5 ms
+5 filtre birlikte      ort=   1.2 ms  en yavaş=   1.4 ms
+Anahtar kelime         ort=   1.2 ms  en yavaş=   1.2 ms
+Rapor ekranı           ort=   3.0 ms  en yavaş=   6.9 ms

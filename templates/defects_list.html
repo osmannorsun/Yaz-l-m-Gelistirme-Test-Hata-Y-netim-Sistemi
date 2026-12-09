@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<h2>Defect Listesi</h2>
+<form method="get" class="card filters">
+  <label>Anahtar kelime<input name="q" value="{{ request.args.get('q', '') }}" placeholder="başlık veya açıklama"></label>
+  <label>Durum<select name="status"><option value="">Tümü</option>{% for s in statuses %}<option {{ 'selected' if request.args.get('status')==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Önem<select name="severity"><option value="">Tümü</option>{% for s in severities %}<option {{ 'selected' if request.args.get('severity')==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Öncelik<select name="priority"><option value="">Tümü</option>{% for s in priorities %}<option {{ 'selected' if request.args.get('priority')==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Ortam<select name="environment"><option value="">Tümü</option>{% for s in environments %}<option {{ 'selected' if request.args.get('environment')==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Modül<select name="module"><option value="">Tümü</option>{% for m in modules %}<option value="{{ m.id }}" {{ 'selected' if request.args.get('module')==m.id|string }}>{{ m.name }}</option>{% endfor %}</select></label>
+  <label>Atanan<select name="assignee"><option value="">Tümü</option>{% for u in devs %}<option value="{{ u.id }}" {{ 'selected' if request.args.get('assignee')==u.id|string }}>{{ u.full_name }}</option>{% endfor %}</select></label>
+  <div class="row"><button class="btn">Filtrele</button><a class="btn ghost" href="{{ url_for('defect_list') }}">Temizle</a></div>
+</form>
+<p id="count"><b>{{ total }}</b> kayıt bulundu · Sayfa {{ page }} / {{ pages }}</p>
+<div class="card">
+<table><tr><th>ID</th><th>Başlık</th><th>Modül</th><th>Önem</th><th>Öncelik</th><th>Durum</th><th>Atanan</th><th>Ortam</th><th>Tarih</th></tr>
+{% for d in rows %}<tr><td>#{{ d.id }}</td><td><a href="{{ url_for('defect_detail', did=d.id) }}">{{ d.title }}</a></td>
+<td>{{ d.module or '—' }}</td><td><span class="tag sev-{{ d.severity }}">{{ d.severity }}</span></td><td>{{ d.priority }}</td>
+<td><span class="tag">{{ d.status }}</span></td><td>{{ d.assignee or '—' }}</td>
+<td>{% if d.environment == 'Canlı Ortam' %}<span class="tag prod">Canlı Ortam</span>{% else %}{{ d.environment }}{% endif %}</td>
+<td><small>{{ d.created_at[:10] }}</small></td></tr>
+{% else %}<tr><td colspan="9" class="muted">Filtreye uyan defect bulunamadı.</td></tr>{% endfor %}</table></div>
+<div class="pager">
+{% if page > 1 %}<a class="btn ghost" href="{{ url_for('defect_list', page=page-1, **args) }}">‹ Önceki</a>{% endif %}
+{% if page < pages %}<a class="btn ghost" href="{{ url_for('defect_list', page=page+1, **args) }}">Sonraki ›</a>{% endif %}
+</div>{% endblock %}

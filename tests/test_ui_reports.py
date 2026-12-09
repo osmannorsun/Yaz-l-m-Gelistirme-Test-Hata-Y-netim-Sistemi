@@ -28,7 +28,8 @@ def test_reports_use_real_data(admin):
     as_user(admin, "dev1", "dev123")
     admin.post(f"/tasks/{tid}/move", data={"target": "Testing"})
     as_user(admin, "qa1", "qa123")
-    admin.post(f"/tasks/{tid}/defect", data={"title": "h", "description": "", "severity": "Major"})
+    defect = {"title": "h", "description": "adım", "severity": "Major", "priority": "Medium"}
+    admin.post(f"/tasks/{tid}/defect", data=defect)
     html = admin.get("/reports").get_data(as_text=True)
     assert "Ali Yılmaz" in html           # developer tablosu
     assert "Toplam Defect" in html

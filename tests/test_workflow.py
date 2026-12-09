@@ -53,14 +53,16 @@ def test_defect_changes_status_and_close_on_approval(admin):
     tid = make_task(admin)
     as_user(admin, "dev1", "dev123"); move(admin, tid, "Testing")
     as_user(admin, "qa1", "qa123")
-    r = admin.post(f"/tasks/{tid}/defect", data={"title": "Buton çalışmıyor", "description": "x", "severity": "Critical"})
+    defect = {"title": "Buton çalışmıyor", "description": "x", "severity": "Critical",
+              "priority": "High"}
+    r = admin.post(f"/tasks/{tid}/defect", data=defect)
     assert r.status_code == 302
     assert db_one("SELECT status FROM tasks WHERE id=?", tid)[0] == "Defect"
-    assert db_one("SELECT status, severity FROM defects WHERE task_id=?", tid) == ("Open", "Critical")
+    assert db_one("SELECT status, severity FROM defects WHERE task_id=?", tid) == ("Açık", "Critical")
     as_user(admin, "dev1", "dev123"); move(admin, tid, "Fix"); move(admin, tid, "Retest")
-    assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Fixed"
+    assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Test Bekliyor"
     as_user(admin, "qa1", "qa123"); move(admin, tid, "QA Approved")
-    assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Closed"
+    assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Kapandı"
 
 
 def test_defect_not_allowed_in_wrong_status(admin):

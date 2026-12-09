@@ -8,7 +8,10 @@
 <nav><b class="logo">TaskFlow</b>
   <a href="{{ url_for('board') }}">Pano</a>
   <a href="{{ url_for('board', mine=1) }}">Task'larım</a>
+  <a href="{{ url_for('defect_list') }}">Defect'ler</a>
+  <a href="{{ url_for('project_overview') }}">Proje</a>
   <a href="{{ url_for('reports') }}">Raporlar</a>
+  {% if g.user.role in ('admin', 'ops') %}<a href="{{ url_for('defect_live') }}">Canlı Defect</a>{% endif %}
   {% if g.user.role == 'admin' %}<a class="btn" href="{{ url_for('new_task') }}">+ Yeni Task</a>{% endif %}
   <span class="sp"></span><span>{{ g.user.full_name }} <small>({{ g.user.role }})</small></span>
   <a href="{{ url_for('logout') }}">Çıkış</a></nav>

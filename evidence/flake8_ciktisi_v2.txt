@@ -1,0 +1,56 @@
+Komut: python -m flake8 --max-line-length=100 --exclude=evidence/make_screenshots.py .
+Tarih: 10.12.2026 01:19 (UTC)
+
+./app.py:1:10: E401 multiple imports on one line
+./app.py:33:1: E302 expected 2 blank lines, found 1
+./app.py:40:1: E302 expected 2 blank lines, found 1
+./app.py:43:9: E701 multiple statements on one line (colon)
+./app.py:45:1: E302 expected 2 blank lines, found 1
+./app.py:54:17: E702 multiple statements on one line (semicolon)
+./app.py:57:1: E302 expected 2 blank lines, found 1
+./app.py:65:1: E302 expected 2 blank lines, found 1
+./app.py:68:101: E501 line too long (104 > 100 characters)
+./app.py:75:1: E302 expected 2 blank lines, found 1
+./app.py:80:1: E302 expected 2 blank lines, found 1
+./app.py:90:1: E302 expected 2 blank lines, found 1
+./app.py:94:101: E501 line too long (115 > 100 characters)
+./app.py:98:1: E302 expected 2 blank lines, found 1
+./app.py:99:101: E501 line too long (101 > 100 characters)
+./app.py:103:1: E302 expected 2 blank lines, found 1
+./app.py:108:38: E702 multiple statements on one line (semicolon)
+./app.py:113:1: E302 expected 2 blank lines, found 1
+./app.py:119:101: E501 line too long (116 > 100 characters)
+./app.py:120:101: E501 line too long (113 > 100 characters)
+./app.py:126:1: E302 expected 2 blank lines, found 1
+./app.py:128:101: E501 line too long (158 > 100 characters)
+./app.py:129:101: E501 line too long (174 > 100 characters)
+./app.py:130:101: E501 line too long (155 > 100 characters)
+./app.py:134:101: E501 line too long (193 > 100 characters)
+./app.py:136:1: E302 expected 2 blank lines, found 1
+./app.py:144:101: E501 line too long (167 > 100 characters)
+./app.py:146:101: E501 line too long (131 > 100 characters)
+./app.py:148:101: E501 line too long (106 > 100 characters)
+./app.py:153:1: E302 expected 2 blank lines, found 1
+./app.py:156:101: E501 line too long (105 > 100 characters)
+./app.py:161:1: E305 expected 2 blank lines after class or function definition, found 1
+./app.py:167:24: W292 no newline at end of file
+./reset.py:11:1: W391 blank line at end of file
+./tests/conftest.py:1:10: E401 multiple imports on one line
+./tests/test_auth.py:47:101: E501 line too long (103 > 100 characters)
+./tests/test_ui_reports.py:7:101: E501 line too long (102 > 100 characters)
+./tests/test_workflow.py:54:37: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:61:101: E501 line too long (102 > 100 characters)
+./tests/test_workflow.py:62:37: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:62:62: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:64:35: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:71:101: E501 line too long (103 > 100 characters)
+./tests/test_workflow.py:78:37: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:79:35: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:79:36: E272 multiple spaces before keyword
+./tests/test_workflow.py:80:40: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:86:37: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:87:35: E702 multiple statements on one line (semicolon)
+./tests/test_workflow.py:88:40: E702 multiple statements on one line (semicolon)
+
+--- Yeni dosyalar ---
+0 bulgu
