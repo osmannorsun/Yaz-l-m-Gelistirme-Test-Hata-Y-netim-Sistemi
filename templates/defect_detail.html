@@ -7,12 +7,22 @@
 <p>Task: <a href="{{ url_for('task', tid=d.task_id) }}">#{{ d.task_id }} {{ d.task_title }}</a> ({{ d.task_status }}) ·
 Modül: <b>{{ d.module or '—' }}</b> · Atanan: <b>{{ d.assignee or 'Atanmamış' }}</b> · Bildiren: {{ d.reporter or '—' }}</p>
 <h4>Tekrarlama adımları</h4><p>{{ d.description or '—' }}</p>
-<small>Açılış: {{ d.created_at }} · Düzeltme: {{ d.fixed_at or '—' }} · Kapanış: {{ d.closed_at or '—' }}</small>
+<h4>Düzeltme bilgisi</h4><p id="fix-note">{{ d.fix_note or ('Not girilmemiş (eski kayıt)' if d.fixed_at else 'Henüz düzeltilmedi.') }}</p>
+<small>Açılış: {{ d.created_at|yerel }} · Düzeltme: {{ d.fixed_at|yerel or '—' }} · Kapanış: {{ d.closed_at|yerel or '—' }}</small>
 {% if moves %}<form method="post" action="{{ url_for('defect_move', did=d.id) }}" class="row">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Not{{ ' *' if note_required }} <small class="muted">(Test Bekliyor: düzeltme notu, Kapandı/Tekrar Açıldı: retest notu)</small>
+<textarea name="note" rows="2" maxlength="1000" {{ 'required' if note_required }}></textarea></label>
 {% for m in moves %}<button class="btn {{ 'danger' if m=='Tekrar Açıldı' }}" name="target" value="{{ m }}">→ {{ m }}</button>{% endfor %}</form>{% endif %}
 {% if g.user.role == 'admin' %}<form method="post" action="{{ url_for('defect_assign', did=d.id) }}" class="row">
 <select name="assignee_id"><option value="">Atanmamış</option>{% for u in devs %}<option value="{{ u.id }}" {{ 'selected' if u.id==d.assignee_id }}>{{ u.full_name }}</option>{% endfor %}</select>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <button class="btn ghost">Ata</button></form>{% endif %}
+</div>
+<div class="card" id="retests"><h3>Retest kayıtları ({{ retests|length }})</h3>
+{% if retests %}<table><tr><th>Tarih</th><th>QA</th><th>Sonuç</th><th>Not</th></tr>
+{% for r in retests %}<tr><td>{{ r.created_at|yerel }}</td><td>{{ r.full_name or '—' }}</td><td><span class="tag {{ 'prod' if r.result == 'Kaldı' }}">{{ r.result }}</span></td><td>{{ r.note }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Henüz retest yapılmadı.</p>{% endif %}
 </div>
 <div class="card" id="ai"><h3>Yapay Zeka Analizi</h3>
 {% if ai %}<table>
@@ -23,5 +33,5 @@ Modül: <b>{{ d.module or '—' }}</b> · Atanan: <b>{{ d.assignee or 'Atanmamı
 <tr><th>Olası neden</th><td>{{ ai.analysis }}</td></tr>
 <tr><th>Çözüm önerisi</th><td>{{ ai.suggestion }}</td></tr></table>
 {% else %}<p class="muted">Henüz analiz yapılmadı.</p>{% endif %}
-{% if can_analyze %}<form method="post" action="{{ url_for('defect_analyze', did=d.id) }}"><button class="btn ghost">{{ 'Yeniden analiz et' if ai else 'AI ile analiz et' }}</button></form>{% endif %}
+{% if can_analyze %}<form method="post" action="{{ url_for('defect_analyze', did=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">{{ 'Yeniden analiz et' if ai else 'AI ile analiz et' }}</button></form>{% endif %}
 </div></div></div>{% endblock %}

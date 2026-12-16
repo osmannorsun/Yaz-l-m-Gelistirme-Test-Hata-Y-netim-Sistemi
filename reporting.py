@@ -2,7 +2,8 @@
 
 Tarih filtresi verilmezse tüm zamanlar gösterilir. Filtre verilirse task'lar ve defect'ler
 kendi oluşturulma tarihine (created_at) göre aralığa alınır; trend grafiğinde ise her olay
-(açılma, düzeltilme, kapanma) kendi tarihine göre sayılır.
+(açılma, düzeltilme, kapanma) kendi tarihine göre sayılır. Veritabanı UTC tutar; günler
+yerel saate göre hesaplanır (timeutil.sqlite_offset), CSV'deki saatler de yerel saattir.
 """
 import csv
 import io
@@ -12,10 +13,12 @@ from flask import Response, flash, render_template, request
 from markupsafe import Markup
 
 import charts
+import timeutil
 
 MAX_TREND_DAYS = 92
 CSV_HEADER = ["ID", "Task", "Başlık", "Modül", "Önem", "Öncelik", "Durum", "Atanan", "Ortam",
-              "Açılış", "Düzeltme", "Kapanış"]
+              "Açılış", "Düzeltme", "Kapanış", "Düzeltme notu", "Son retest"]
+TIME_COLUMNS = ("created_at", "fixed_at", "closed_at")
 
 
 def parse_range(start_raw, end_raw):
@@ -46,17 +49,17 @@ def _between(column, start, end):
     """Sütunu tarih aralığına bağlayan SQL parçası ve parametreleri (sütun adı sabittir)."""
     sql, params = "", []
     if start:
-        sql += " AND date(" + column + ") >= ?"
-        params.append(start.isoformat())
+        sql += " AND date(" + column + ", ?) >= ?"
+        params += [timeutil.sqlite_offset(), start.isoformat()]
     if end:
-        sql += " AND date(" + column + ") <= ?"
-        params.append(end.isoformat())
+        sql += " AND date(" + column + ", ?) <= ?"
+        params += [timeutil.sqlite_offset(), end.isoformat()]
     return sql, params
 
 
 def trend(d, start, end):
     """Günlük açılan/düzeltilen/kapanan defect sayıları: (etiketler, seriler, kırpıldı)."""
-    last = end or date.today()
+    last = end or timeutil.local_today()
     first = start or (last - timedelta(days=29))
     trimmed = False
     if (last - first).days > MAX_TREND_DAYS - 1:
@@ -65,9 +68,11 @@ def trend(d, start, end):
     series = []
     for name, col in (("Açılan", "created_at"), ("Düzeltilen", "fixed_at"),
                       ("Kapanan", "closed_at")):
-        rows = d.execute("SELECT date(" + col + ") AS day, COUNT(*) FROM defects WHERE " + col
-                         + " IS NOT NULL AND date(" + col + ") BETWEEN ? AND ? GROUP BY day",
-                         (first.isoformat(), last.isoformat())).fetchall()
+        offset = timeutil.sqlite_offset()
+        rows = d.execute("SELECT date(" + col + ", ?) AS day, COUNT(*) FROM defects WHERE "
+                         + col + " IS NOT NULL AND date(" + col + ", ?) BETWEEN ? AND ? "
+                         "GROUP BY day",
+                         (offset, offset, first.isoformat(), last.isoformat())).fetchall()
         counts = {r[0]: r[1] for r in rows}
         series.append((name, [counts.get(x.isoformat(), 0) for x in days]))
     return [x.strftime("%d.%m") for x in days], series, trimmed
@@ -160,14 +165,17 @@ def register(app, db):
         rows = db().execute(
             "SELECT d.id, t.title AS task, d.title, m.name AS module, d.severity, d.priority, "
             "d.status, a.full_name AS assignee, d.environment, d.created_at, d.fixed_at, "
-            "d.closed_at FROM defects d JOIN tasks t ON t.id=d.task_id "
+            "d.closed_at, d.fix_note, (SELECT r.result || ': ' || r.note FROM retests r "
+            "WHERE r.defect_id=d.id ORDER BY r.id DESC LIMIT 1) AS last_retest "
+            "FROM defects d JOIN tasks t ON t.id=d.task_id "
             "LEFT JOIN modules m ON m.id=d.module_id LEFT JOIN users a ON a.id=d.assignee_id "
             "WHERE 1=1" + dw + " ORDER BY d.id", dp).fetchall()
         buf = io.StringIO()
         writer = csv.writer(buf, delimiter=";")
         writer.writerow(CSV_HEADER)
         for r in rows:
-            writer.writerow([_safe_cell(v) for v in tuple(r)])
+            values = [timeutil.to_local(r[k]) if k in TIME_COLUMNS else r[k] for k in r.keys()]
+            writer.writerow([_safe_cell(v) for v in values])
         body = "﻿" + buf.getvalue()   # BOM: Excel Türkçe karakterleri doğru açsın
         return Response(body, mimetype="text/csv; charset=utf-8", headers={
             "Content-Disposition": "attachment; filename=defect_raporu.csv"})

@@ -17,7 +17,7 @@
 <td>{{ d.module or '—' }}</td><td><span class="tag sev-{{ d.severity }}">{{ d.severity }}</span></td><td>{{ d.priority }}</td>
 <td><span class="tag">{{ d.status }}</span></td><td>{{ d.assignee or '—' }}</td>
 <td>{% if d.environment == 'Canlı Ortam' %}<span class="tag prod">Canlı Ortam</span>{% else %}{{ d.environment }}{% endif %}</td>
-<td><small>{{ d.created_at[:10] }}</small></td></tr>
+<td><small>{{ (d.created_at|yerel or '')[:10] }}</small></td></tr>
 {% else %}<tr><td colspan="9" class="muted">Filtreye uyan defect bulunamadı.</td></tr>{% endfor %}</table></div>
 <div class="pager">
 {% if page > 1 %}<a class="btn ghost" href="{{ url_for('defect_list', page=page-1, **args) }}">‹ Önceki</a>{% endif %}

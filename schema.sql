@@ -1,4 +1,4 @@
--- Şema sürümü 2 (Issue #28-#35: defect yaşam döngüsü, modüller, canlı ortam, AI analizi)
+-- Şema sürümü 3 (v2: Issue #28-#35; v3: Issue #16/#19 düzeltme notu ve retest kayıtları)
 CREATE TABLE IF NOT EXISTS roles(
   name TEXT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -58,7 +58,16 @@ CREATE TABLE IF NOT EXISTS defects(
   ai_analysis TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   fixed_at TEXT,
-  closed_at TEXT
+  closed_at TEXT,
+  fix_note TEXT
+);
+CREATE TABLE IF NOT EXISTS retests(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  defect_id INTEGER NOT NULL REFERENCES defects(id),
+  user_id INTEGER REFERENCES users(id),
+  result TEXT NOT NULL CHECK(result IN ('Geçti','Kaldı')),
+  note TEXT NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS history(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,4 +81,5 @@ CREATE INDEX IF NOT EXISTS idx_defects_module ON defects(module_id);
 CREATE INDEX IF NOT EXISTS idx_defects_assignee ON defects(assignee_id);
 CREATE INDEX IF NOT EXISTS idx_defects_task ON defects(task_id);
 CREATE INDEX IF NOT EXISTS idx_defects_created ON defects(created_at);
-PRAGMA user_version = 2;
+CREATE INDEX IF NOT EXISTS idx_retests_defect ON retests(defect_id);
+PRAGMA user_version = 3;

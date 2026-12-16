@@ -7,11 +7,12 @@ Kullanım:
 import os
 import sqlite3
 import sys
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from werkzeug.security import generate_password_hash
 
 import migrate
+import timeutil
 
 ROLES = [
     ("admin", "Yönetici", "Task açar, atar, Live'a alır; tüm geçişleri yapabilir."),
@@ -78,6 +79,22 @@ DEFECTS = [
      "Kapandı", "Raporlama", "Test", 5, 4, 3),
 ]
 
+# Issue #16: düzeltilmiş defect'lerin düzeltme notu (başlık -> not)
+FIX_NOTES = {
+    "Hatalı şifrede yanıltıcı mesaj": "Mesaj tek ve net bir uyarıya sadeleştirildi.",
+    "Oturum süresi dolunca boş sayfa": "Süresi dolan oturum giriş sayfasına yönlendiriliyor.",
+    "Geçersiz kart numarası kabul ediliyor": "Kart numarasına Luhn kontrolü eklendi.",
+    "Ödeme sonrası mükerrer sipariş": "Gönder butonu ikinci tıklamada pasif yapıldı.",
+    "Aramada ı/i harfleri ayırt ediliyor": "Arama Türkçe küçük harf dönüşümüyle yapılıyor.",
+    "Sayfalama son sayfada boş": "Son sayfa ofseti tavan bölmeyle hesaplanıyor.",
+    "CSV'de Türkçe karakterler bozuk": "CSV çıktısına UTF-8 BOM eklendi.",
+}
+# Issue #19: retest notları (sonuç -> not)
+RETEST_NOTES = {
+    "Geçti": "Tekrarlama adımları yeniden uygulandı, hata oluşmadı.",
+    "Kaldı": "Tekrarlama adımlarında hata yeniden oluştu.",
+}
+
 
 def _ts(days_ago, now):
     """'N gün önce' bilgisini SQLite zaman damgası metnine çevirir (None -> None)."""
@@ -103,7 +120,7 @@ def seed_demo(con, now=None):
 
     Aynı proje zaten varsa hiçbir şey eklemez (tekrar çalıştırılabilir). Eklendiyse True döner.
     """
-    now = now or datetime.now()
+    now = now or timeutil.utc_now()          # veritabanı UTC tutar (timeutil.py)
     ensure_roles(con)
     ensure_users(con)
     if con.execute("SELECT 1 FROM projects WHERE name=?", (PROJECT[0],)).fetchone():
@@ -136,24 +153,40 @@ def seed_demo(con, now=None):
         reporter = "ops1" if env == "Canlı Ortam" else "qa1"
         con.execute(
             "INSERT INTO defects(task_id,title,description,severity,priority,status,module_id,"
-            "assignee_id,reporter_id,environment,created_at,fixed_at,closed_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "assignee_id,reporter_id,environment,created_at,fixed_at,closed_at,fix_note) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (task_ids[ti], title, steps, sev, prio, status, mod[module], uid[task_assignee],
-             uid[reporter], env, _ts(opened, now), _ts(fixed, now), _ts(closed, now)))
+             uid[reporter], env, _ts(opened, now), _ts(fixed, now), _ts(closed, now),
+             FIX_NOTES.get(title)))
+        _seed_retest(con, title, status, fixed, closed, uid["qa1"], now)
     return True
+
+
+def _seed_retest(con, title, status, fixed, closed, qa_id, now):
+    """Kapanan defect'e 'Geçti', tekrar açılana 'Kaldı' retest kaydı ekler (Issue #19)."""
+    if status == "Kapandı":
+        result, when = "Geçti", closed
+    elif status == "Tekrar Açıldı":
+        result, when = "Kaldı", max(fixed - 1, 0)
+    else:
+        return
+    did = con.execute("SELECT id FROM defects WHERE title=?", (title,)).fetchone()[0]
+    con.execute("INSERT INTO retests(defect_id,user_id,result,note,created_at) "
+                "VALUES(?,?,?,?,?)", (did, qa_id, result, RETEST_NOTES[result], _ts(when, now)))
 
 
 def reset_all(con):
     """Task, defect, geçmiş ve örnek proje verisini siler (kullanıcılar kalır)."""
     con.executescript("""
         DELETE FROM history;
+        DELETE FROM retests;
         DELETE FROM defects;
         DELETE FROM tasks;
         DELETE FROM test_scenarios;
         DELETE FROM modules;
         DELETE FROM projects;
         DELETE FROM sqlite_sequence WHERE name IN
-          ('history','defects','tasks','test_scenarios','modules','projects');""")
+          ('history','retests','defects','tasks','test_scenarios','modules','projects');""")
 
 
 def main(argv):

@@ -91,7 +91,8 @@ def _old_db(path):
 def test_migration_maps_old_statuses_and_keeps_rows(tmp_path):
     con = _old_db(str(tmp_path / "old.db"))
     assert migrate.needs_upgrade(con)
-    assert migrate.upgrade(con) == ["users", "defects"]
+    # Şema v3 (Issue #16) ile v1 -> v2 geçişinden sonra fix_note sütunu da eklenir.
+    assert migrate.upgrade(con) == ["users", "defects", "defects.fix_note"]
     rows = con.execute("SELECT title, status, assignee_id, priority, environment "
                        "FROM defects ORDER BY id").fetchall()
     assert rows == [("d-Open", "Açık", 1, "Medium", "Test"),

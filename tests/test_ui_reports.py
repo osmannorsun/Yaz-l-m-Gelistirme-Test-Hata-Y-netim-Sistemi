@@ -4,7 +4,8 @@ from conftest import make_task, as_user
 
 def test_board_page_opens_with_all_columns(admin):
     html = admin.get("/").get_data(as_text=True)
-    for s in ("Development", "Testing", "Defect", "Fix", "Retest", "QA Approved", "Rejected", "Live"):
+    for s in ("Development", "Testing", "Defect", "Fix", "Retest", "QA Approved", "Rejected",
+              "Live"):
         assert s in html
 
 

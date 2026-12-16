@@ -44,5 +44,6 @@ def test_qa_cannot_create_task(client):
 def test_developer_cannot_report_defect(admin):
     tid = make_task(admin)
     as_user(admin, "dev1", "dev123")
-    r = admin.post(f"/tasks/{tid}/defect", data={"title": "h", "description": "", "severity": "Major"})
+    r = admin.post(f"/tasks/{tid}/defect",
+                   data={"title": "h", "description": "", "severity": "Major"})
     assert r.status_code == 403

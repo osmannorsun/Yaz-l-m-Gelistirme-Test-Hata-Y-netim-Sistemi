@@ -5,7 +5,7 @@ TC-01..TC-26 zip'teki mevcut testlerdir (sıra: `evidence/test_ciktisi.txt`'teki
 Not: Önceki sohbetteki Test_Results_Doc farklı bir numaralama kullanıyorsa, o belgeyle bu liste elle eşleştirilmelidir (o belge zip'te yok, kontrol edemedim).
 `@pytest.mark.parametrize` kullanan vakalar tek TC olarak sayıldı (parametre sayısı ayrı geçer).
 
-Toplam vaka: 92
+Toplam vaka: 141 (TC-140/141: Groq doğrulamasında bulunan istek kimliği ve hata açıklaması; TC-93…TC-134: In progress kartları #16, #17, #19, #20, #31; TC-135…TC-139: saat dilimi tutarlılığı)
 
 | TC | Test (dosya::fonksiyon) | Açıklama | Kart |
 |---|---|---|---|
@@ -58,11 +58,11 @@ Toplam vaka: 92
 | TC-47 | `tests/test_defect_flow.py::test_validation_rejects_too_long_title` | validation rejects too long title | #28 |
 | TC-48 | `tests/test_defects.py::test_defect_saved_with_priority_assignee_module` | defect saved with priority assignee module | #28 |
 | TC-49 | `tests/test_defects.py::test_required_fields_cannot_be_empty` | required fields cannot be empty | #28 |
-| TC-50 | `tests/test_defects.py::test_defect_lifecycle_dev_then_qa_closes` | defect lifecycle dev then qa closes | #28 |
+| TC-50 | `tests/test_defects.py::test_defect_lifecycle_dev_then_qa_closes` | defect lifecycle dev then qa closes | #28 (güncellendi – #16: düzeltme/retest notu gönderir, fix_note da denetlenir) |
 | TC-51 | `tests/test_defects.py::test_developer_cannot_close_defect_directly` | developer cannot close defect directly | #28 |
 | TC-52 | `tests/test_defects.py::test_other_developer_cannot_move_defect` | other developer cannot move defect | #28 |
-| TC-53 | `tests/test_defects.py::test_reopen_in_retest_sends_task_back_to_defect` | reopen in resends task back to defect | #28 |
-| TC-54 | `tests/test_defects.py::test_task_flow_still_syncs_defect_status` | task flow still syncs defect status | #28 |
+| TC-53 | `tests/test_defects.py::test_reopen_in_retest_sends_task_back_to_defect` | reopen in resends task back to defect | #28 (güncellendi – #19: retest notu gönderir) |
+| TC-54 | `tests/test_defects.py::test_task_flow_still_syncs_defect_status` | task flow still syncs defect status | #28 (güncellendi – #16: Fix→Retest notu gönderir, fix_note da denetlenir) |
 | TC-55 | `tests/test_defects.py::test_defect_list_pagination_and_count` | defect list pagination and count | #29 |
 | TC-56 | `tests/test_defects.py::test_defect_list_five_filters_combined` | defect list five filters combined | #29 |
 | TC-57 | `tests/test_defects.py::test_each_filter_works_alone` | each filter works alone | #29 |
@@ -79,13 +79,13 @@ Toplam vaka: 92
 | TC-68 | `tests/test_defects.py::test_sensitive_text_is_escaped_in_pages` | sensitive text is escaped in pages | #28 |
 | TC-69 | `tests/test_reports_dates.py::test_report_shows_kpis_and_three_chart_types` | report shows kpis and three chart types | #30 |
 | TC-70 | `tests/test_reports_dates.py::test_report_without_data_does_not_crash` | report without data does not crash | #30 |
-| TC-71 | `tests/test_reports_dates.py::test_date_filter_changes_numbers` | date filter changes numbers | #33 |
-| TC-72 | `tests/test_reports_dates.py::test_trend_counts_events_on_their_own_dates` | trend counts events on their own dates | #33 |
+| TC-71 | `tests/test_reports_dates.py::test_date_filter_changes_numbers` | date filter changes numbers | #33 (güncellendi – gün sayımı yerel saate göre, timeutil) |
+| TC-72 | `tests/test_reports_dates.py::test_trend_counts_events_on_their_own_dates` | trend counts events on their own dates | #33 (güncellendi – gün sayımı yerel saate göre, timeutil) |
 | TC-73 | `tests/test_reports_dates.py::test_end_before_start_warns_and_ignores_filter` | end before start warns and ignores filter | #33 |
 | TC-74 | `tests/test_reports_dates.py::test_invalid_date_format_warns` | invalid date format warns | #33 |
 | TC-75 | `tests/test_reports_dates.py::test_parse_range_cases` | parse range cases | #33 |
 | TC-76 | `tests/test_reports_dates.py::test_long_range_is_trimmed` | long range is trimmed | #33 |
-| TC-77 | `tests/test_reports_dates.py::test_csv_export_respects_range_and_encoding` | csv export respects range and encoding | #33 |
+| TC-77 | `tests/test_reports_dates.py::test_csv_export_respects_range_and_encoding` | csv export respects range and encoding | #33 (güncellendi – gün sayımı yerel saate göre, timeutil) |
 | TC-78 | `tests/test_reports_dates.py::test_csv_rejects_bad_range` | csv rejects bad range | #33 |
 | TC-79 | `tests/test_reports_dates.py::test_csv_neutralises_formula_injection` | csv neutralises formula injection | #33 |
 | TC-80 | `tests/test_reports_dates.py::test_reports_have_print_rules` | reports have print rules | #33 |
@@ -95,9 +95,58 @@ Toplam vaka: 92
 | TC-84 | `tests/test_seed.py::test_seed_is_idempotent` | seed is idempotent | #34 |
 | TC-85 | `tests/test_seed.py::test_seed_defects_are_realistic_and_varied` | seed defects are realistic and varied | #35 |
 | TC-86 | `tests/test_seed.py::test_reset_then_seed_restores_same_counts` | reset then seed restores same counts | #34 |
-| TC-87 | `tests/test_seed.py::test_migration_maps_old_statuses_and_keeps_rows` | migration maps old statuses and keeps rows | Şema geçişi (altyapı) |
+| TC-87 | `tests/test_seed.py::test_migration_maps_old_statuses_and_keeps_rows` | migration maps old statuses and keeps rows | Şema geçişi (altyapı) (güncellendi – Şema v3: upgrade çıktısına defects.fix_note eklendi) |
 | TC-88 | `tests/test_seed.py::test_migrated_columns_match_fresh_schema` | migrated columns match fresh schema | Şema geçişi (altyapı) |
 | TC-89 | `tests/test_seed.py::test_seed_command_line_entry` | seed command line entry | #34 |
 | TC-90 | `tests/test_seed.py::test_project_page_lists_seed_data` | project page lists seed data | #34 |
 | TC-91 | `tests/test_seed.py::test_project_page_without_seed_shows_hint` | project page without seed shows hint | #34 |
 | TC-92 | `tests/test_seed.py::test_init_db_with_demo_loads_seed_on_first_run` | init db with demo loads seed on first run | #34 |
+| TC-93 | `tests/test_fix_retest.py::test_validate_move_note_rules` | düzeltme/retest notu zorunluluğu ve uzunluk sınırı. | #16 |
+| TC-94 | `tests/test_fix_retest.py::test_note_kind_and_task_move_kind` | hangi geçiş hangi notu ister; task toplu geçişleri doğru sınıflanır. | #16 |
+| TC-95 | `tests/test_fix_retest.py::test_defect_log_gaps` | Defect Log satırı önem, durum ve (düzeltilmişse) düzeltme notu taşımalı. | #16 |
+| TC-96 | `tests/test_fix_retest.py::test_fix_without_note_is_rejected` | developer notsuz 'Test Bekliyor' yapamaz; durum ve zaman damgası değişmez. | #16 |
+| TC-97 | `tests/test_fix_retest.py::test_close_and_reopen_need_retest_note` | QA notsuz kapatamaz ve tekrar açamaz; retest kaydı oluşmaz. | #19 |
+| TC-98 | `tests/test_fix_retest.py::test_full_fix_retest_cycle_keeps_every_record` | kaldı -> yeniden düzeltme -> geçti; iki retest kaydı ve son düzeltme notu. | #19 |
+| TC-99 | `tests/test_fix_retest.py::test_detail_page_shows_fix_and_retests_escaped` | detay sayfası düzeltme notunu ve retest tablosunu gösterir; metin kaçışlanır. | #16 |
+| TC-100 | `tests/test_fix_retest.py::test_task_bulk_fix_requires_note_when_defects_open` | açık defect varken Fix -> Retest notsuz yapılamaz; task ve defect değişmez. | #19 |
+| TC-101 | `tests/test_fix_retest.py::test_task_approval_closes_defects_with_retest_record` | QA Approved notla açık defect'leri kapatır ve her biri için 'Geçti' kaydı açar. | #19 |
+| TC-102 | `tests/test_fix_retest.py::test_task_without_defects_needs_no_note` | defect'i olmayan task'ta onay için not gerekmez (eski akış bozulmaz). | #19 |
+| TC-103 | `tests/test_fix_retest.py::test_seed_defect_log_is_complete` | örnek veride her defect önem, durum ve (düzeltilmişse) not taşır. | #16 |
+| TC-104 | `tests/test_fix_retest.py::test_csv_defect_log_has_fix_and_retest_columns` | CSV (Defect Log) düzeltme notu ve son retest sütunlarını taşır. | #16 |
+| TC-105 | `tests/test_fix_retest.py::test_csv_neutralises_formula_in_fix_note` | düzeltme notundaki formül CSV'de etkisizleştirilir. | #16 |
+| TC-106 | `tests/test_fix_retest.py::test_ops_and_other_dev_cannot_record_fix` | ops ve task'a atanmamış developer düzeltme/retest kaydı yazamaz (403). | #19 |
+| TC-107 | `tests/test_fix_retest.py::test_migration_v2_to_v3_keeps_rows` | v2 veritabanına fix_note eklenir, kayıtlar korunur, ikinci çalıştırma etkisiz. | #16 |
+| TC-108 | `tests/test_fix_retest.py::test_old_fixed_defect_without_note_is_labelled` | notsuz eski kayıt detayda 'eski kayıt' olarak gösterilir, sayfa çökmez. | #16 |
+| TC-109 | `tests/test_review_fixes.py::test_b01_flake8_clean` | proje kodu ve testler flake8 (satır sınırı 100) ile bulgusuz. | #17 B-01 |
+| TC-110 | `tests/test_review_fixes.py::test_b02_secret_key_not_hardcoded` | sabit 'degistir-beni' yok; env yoksa her seferinde rastgele anahtar. | #17 B-02 |
+| TC-111 | `tests/test_review_fixes.py::test_b03_debug_off_by_default` | debug yalnızca TASKFLOW_DEBUG ile açılır; app.run sabit True değil. | #17 B-03 |
+| TC-112 | `tests/test_review_fixes.py::test_b04_csrf_unit_rules` | jeton karşılaştırma ve metot kuralları. | #17 B-04 |
+| TC-113 | `tests/test_review_fixes.py::test_b04_post_without_token_is_rejected` | jetonsuz/yanlış jetonlu POST 400 döner ve veritabanını değiştirmez. | #17 B-04 |
+| TC-114 | `tests/test_review_fixes.py::test_b04_login_requires_token` | giriş formu da jeton ister; formdaki gizli alanla giriş başarılı olur. | #17 B-04 |
+| TC-115 | `tests/test_review_fixes.py::test_b04_every_post_form_has_token` | ekranlardaki her POST formunda CSRF alanı var. | #17 B-04 |
+| TC-116 | `tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server` | geçersiz öncelik, boş başlık, developer olmayan atama reddedilir. | #17 B-05/B-06 |
+| TC-117 | `tests/test_review_fixes.py::test_b05_validate_task_form_unit` | Flask'sız task formu doğrulaması. | #17 B-05/B-06 |
+| TC-118 | `tests/test_review_fixes.py::test_b06_assign_only_to_developer` | task yalnızca developer'a atanabilir; qa/ops id'si 400 döner. | #17 B-06 |
+| TC-119 | `tests/test_review_fixes.py::test_b07_live_sets_live_at_only_on_live` | parametreli sorguya dönüşen Live geçişi live_at'i yalnızca Live'da yazar. | #17 B-07 |
+| TC-120 | `tests/test_review_fixes.py::test_b09_reset_asks_for_confirmation` | onaysız reset hiçbir şey silmez; EVET ya da --yes ile siler. | #17 B-09 |
+| TC-121 | `tests/test_review_fixes.py::test_b09_reset_on_empty_database` | tabloları olmayan boş veritabanında reset çökmez. | #17 B-09 |
+| TC-122 | `tests/test_review_fixes.py::test_b10_assign_history_names_old_and_new` | atama geçmiş notunda eski ve yeni kişi adı yazar. | #17 B-10 |
+| TC-123 | `tests/test_ai_openai.py::test_settings_providers_and_defaults` | sağlayıcı seçimi, varsayılan uç noktalar ve anahtar önceliği. | #31 |
+| TC-124 | `tests/test_ai_openai.py::test_settings_errors_before_any_request` | eksik/geçersiz ayarda istek atılmadan anlaşılır AIError yükselir. | #31 |
+| TC-125 | `tests/test_ai_openai.py::test_openai_request_shape` | OpenAI uyumlu istek Bearer başlığı ve Chat Completions gövdesi taşır. | #31 |
+| TC-126 | `tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes` | beklenmeyen Chat Completions yanıtları AIError olur. | #31 |
+| TC-127 | `tests/test_ai_openai.py::test_parse_text_handles_code_fence` | model JSON'u ``` içinde dönse de en az 2 alan (önem + öneri) çıkarılır. | #31 |
+| TC-128 | `tests/test_ai_openai.py::test_route_saves_openai_analysis` | defect ekranından analiz Chat Completions biçiminde gider, sonuç kaydedilir. | #31 |
+| TC-129 | `tests/test_ai_openai.py::test_route_survives_provider_errors` | servis hatasında kullanıcı bilgilendirilir, uygulama çökmez, kayıt bozulmaz. | #31 |
+| TC-130 | `tests/test_ai_openai.py::test_cli_entry` | python ai.py ile elle deneme: argüman eksik 2, hata 1, başarı 0 döner. | #31 |
+| TC-131 | `tests/test_release.py::test_clean_install_opens_app` | boş veritabanıyla ayrı süreçte açılış; her rolle ana ekranlar 200 döner. | #20 |
+| TC-132 | `tests/test_release.py::test_second_start_keeps_data` | ikinci açılış veriyi çoğaltmaz ve hata vermez (aynı veritabanı). | #20 |
+| TC-133 | `tests/test_release.py::test_requirements_cover_imports` | requirements.txt kurulum için gereken paketleri listeler. | #20 |
+| TC-134 | `tests/test_release.py::test_end_to_end_with_defect_fix_and_retest` | task -> defect -> düzeltme notu -> retest kaldı -> düzeltme -> geçti -> Live. | #20 |
+| TC-135 | `tests/test_timezone.py::test_to_local_converts_utc_text` | UTC metni yerel saate çevrilir; boş/bozuk değer çökertmez. | Saat tutarlılığı |
+| TC-136 | `tests/test_timezone.py::test_local_zone_default_and_fallback` | varsayılan İstanbul (UTC+3); geçersiz ad sabit UTC+3'e düşer, uygulama çökmez. | Saat tutarlılığı |
+| TC-137 | `tests/test_timezone.py::test_seed_writes_utc_like_the_app` | örnek veri UTC yazar; uygulamanın yazdığı CURRENT_TIMESTAMP ile aynı saat dilimi. | Saat tutarlılığı |
+| TC-138 | `tests/test_timezone.py::test_pages_and_csv_show_local_time` | detay, geçmiş ve CSV'de saat yerel gösterilir (UTC 22:30 -> 01:30 ertesi gün). | Saat tutarlılığı |
+| TC-139 | `tests/test_timezone.py::test_report_day_uses_local_date` | UTC'de 16 Aralık 22:30 olan kayıt, yerel günü olan 17 Aralık'ta sayılır. | Saat tutarlılığı |
+| TC-140 | `tests/test_ai_openai.py::test_request_sends_app_user_agent` | istek 'TaskFlow/1.0' kimliğiyle gider (Groq 'Python-urllib' kimliğini 403 ile engelledi; bu değişiklikten sonra gerçek Groq çağrısı başarılı oldu, 16.12.2026). | #31 |
+| TC-141 | `tests/test_ai_openai.py::test_http_error_shows_short_reason` | HTTP hata gövdesindeki açıklama kısaltılıp tek satır olarak mesaja eklenir. | #31 |

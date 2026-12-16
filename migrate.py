@@ -1,9 +1,15 @@
-"""Eski (sürüm 1) veritabanını sürüm 2 şemasına taşır.
+"""Eski veritabanını güncel şemaya (sürüm 3) taşır; mevcut kayıtlar korunur.
+
+Sürüm 1 -> 2:
 
 SQLite'ta CHECK kısıtı sonradan değiştirilemez; bu yüzden ``users`` ve ``defects``
 tabloları yeniden oluşturulur (yeni tablo -> veri kopyala -> eskiyi sil -> adı değiştir).
 Eski durum adları şöyle eşlenir: Open -> Açık, Fixed -> Test Bekliyor, Closed -> Kapandı.
 Eski kayıtlarda kapanış zamanı tutulmadığı için ``closed_at`` boş kalır.
+
+Sürüm 2 -> 3 (Issue #16/#19): ``defects`` tablosuna ``fix_note`` sütunu eklenir
+(ALTER TABLE ADD COLUMN, veri kopyalamaya gerek yok). Eski kayıtlarda not boş kalır.
+``retests`` tablosu yeni olduğu için ``schema.sql`` içindeki CREATE IF NOT EXISTS ile kurulur.
 """
 
 _USERS_V2 = """CREATE TABLE users_new(
@@ -53,7 +59,8 @@ def _table_sql(con, name):
 def needs_upgrade(con):
     """Eski şemalı tablolardan biri varsa True döner."""
     users, defects = _table_sql(con, "users"), _table_sql(con, "defects")
-    return bool((users and "'ops'" not in users) or (defects and "module_id" not in defects))
+    return bool((users and "'ops'" not in users) or (defects and "module_id" not in defects)
+                or (defects and "fix_note" not in defects))
 
 
 def upgrade(con):
@@ -75,5 +82,10 @@ def upgrade(con):
             ALTER TABLE defects_new RENAME TO defects;
             COMMIT;""")
         done.append("defects")
+    defects = _table_sql(con, "defects")
+    if defects and "fix_note" not in defects:
+        con.execute("ALTER TABLE defects ADD COLUMN fix_note TEXT")
+        con.commit()
+        done.append("defects.fix_note")
     con.execute("PRAGMA foreign_keys=ON")
     return done

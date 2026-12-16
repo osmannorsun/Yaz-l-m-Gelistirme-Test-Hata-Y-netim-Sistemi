@@ -41,6 +41,67 @@ def allowed_defect_moves(status, role, is_assignee):
     return out
 
 
+# Issue #16/#19: hangi geçişte not zorunlu ve not ne olarak saklanır.
+# "fix": developer'ın düzeltme açıklaması; "retest": QA'nın yeniden test sonucu.
+NOTE_KIND = {"Test Bekliyor": "fix", "Kapandı": "retest", "Tekrar Açıldı": "retest"}
+RETEST_RESULT = {"Kapandı": "Geçti", "Tekrar Açıldı": "Kaldı"}
+RETEST_RESULTS = ("Geçti", "Kaldı")
+MAX_NOTE = 1000
+NOTE_LABEL = {"fix": "Düzeltme notu", "retest": "Retest notu"}
+
+
+def note_kind(target):
+    """Geçişin gerektirdiği not türünü döndürür: 'fix', 'retest' ya da None."""
+    return NOTE_KIND.get(target)
+
+
+def validate_move_note(target, note):
+    """Geçiş notunu doğrular; hata mesajlarının listesini döndürür (boşsa geçerli).
+
+    'Test Bekliyor'a geçerken düzeltme notu, 'Kapandı'/'Tekrar Açıldı'ya geçerken
+    retest notu zorunludur. Diğer geçişlerde not istenmez.
+    """
+    kind = note_kind(target)
+    text = (note or "").strip()
+    if not kind:
+        return []
+    if not text:
+        return [f"{NOTE_LABEL[kind]} boş bırakılamaz."]
+    if len(text) > MAX_NOTE:
+        return [f"{NOTE_LABEL[kind]} en fazla {MAX_NOTE} karakter olabilir."]
+    return []
+
+
+def task_move_note_kind(from_status, target):
+    """Task geçişinin bağlı defect'lere hangi notu işleyeceğini döndürür.
+
+    Fix -> Retest: açık defect'ler 'Test Bekliyor'a geçer, not düzeltme notu olur.
+    Testing/Retest -> QA Approved: kapanmamış defect'ler kapanır, not retest notu olur.
+    """
+    if from_status == "Fix" and target == "Retest":
+        return "fix"
+    if target == "QA Approved":
+        return "retest"
+    return None
+
+
+def defect_log_gaps(row):
+    """Defect Log satırında eksik bilgileri döndürür (Issue #16: önem, durum, düzeltme).
+
+    row: severity, status, fix_note anahtarlarını taşıyan sözlük benzeri nesne.
+    Düzeltilmiş sayılan durumlarda (Test Bekliyor, Tekrar Açıldı, Kapandı) not zorunludur.
+    """
+    gaps = []
+    if row["severity"] not in SEVERITIES:
+        gaps.append("önem")
+    if row["status"] not in DEFECT_STATUSES:
+        gaps.append("durum")
+    fixed_states = ("Test Bekliyor", "Tekrar Açıldı", "Kapandı")
+    if row["status"] in fixed_states and not (row["fix_note"] or "").strip():
+        gaps.append("düzeltme notu")
+    return gaps
+
+
 def validate_defect_form(form):
     """Form verisini doğrular; hata mesajlarının listesini döndürür (boşsa geçerli)."""
     errors = []

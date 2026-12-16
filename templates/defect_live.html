@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block body %}
-<form method="post" class="card narrow"><h2>Canlı Ortam Defect Bildir</h2>
+<form method="post" class="card narrow"><h2>Canlı Ortam Defect Bildir</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <p class="muted">Kayıt otomatik olarak "Canlı Ortam" etiketiyle ve "Açık" durumuyla defect havuzuna düşer.</p>
 <label>Canlı task *<select name="task_id" required>{% for t in tasks %}<option value="{{ t.id }}" {{ 'selected' if form.get('task_id')==t.id|string }}>#{{ t.id }} {{ t.title }}</option>{% else %}<option value="">Canlıda task yok</option>{% endfor %}</select></label>
 <label>Başlık *<input name="title" required maxlength="200" value="{{ form.get('title', '') }}"></label>

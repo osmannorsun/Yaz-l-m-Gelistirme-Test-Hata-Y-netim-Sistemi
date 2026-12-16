@@ -1,0 +1,237 @@
+# Komut: python -m pytest -v --cov=. (zip temiz klasöre açıldı, 2026-12-16 23:52 TSİ)
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+rootdir: /tmp/clean/Yaz-l-m-Gelistirme-Test-Hata-Y-netim-Sistemi-main
+plugins: anyio-4.15.1, platformdirs-4.13.5, cov-7.1.0
+collecting ... collected 175 items
+
+tests/test_ai.py::test_parse_valid_response PASSED                       [  0%]
+tests/test_ai.py::test_parse_ignores_unknown_module_and_duplicate PASSED [  1%]
+tests/test_ai.py::test_parse_rejects_bad_responses[bad0] PASSED          [  1%]
+tests/test_ai.py::test_parse_rejects_bad_responses[bad1] PASSED          [  2%]
+tests/test_ai.py::test_parse_rejects_bad_responses[bad2] PASSED          [  2%]
+tests/test_ai.py::test_parse_rejects_bad_responses[bad3] PASSED          [  3%]
+tests/test_ai.py::test_parse_rejects_bad_responses[bad4] PASSED          [  4%]
+tests/test_ai.py::test_missing_api_key_raises PASSED                     [  4%]
+tests/test_ai.py::test_request_shape_sent_to_service PASSED              [  5%]
+tests/test_ai.py::test_http_error_becomes_ai_error PASSED                [  5%]
+tests/test_ai.py::test_unreachable_service_becomes_ai_error PASSED       [  6%]
+tests/test_ai.py::test_route_stores_and_shows_analysis PASSED            [  6%]
+tests/test_ai.py::test_route_survives_service_failure PASSED             [  7%]
+tests/test_ai.py::test_route_without_key_shows_message_not_crash PASSED  [  8%]
+tests/test_ai.py::test_ops_cannot_use_analysis PASSED                    [  8%]
+tests/test_ai.py::test_parse_handles_broken_json_text_and_text_duplicate_id PASSED [  9%]
+tests/test_ai.py::test_non_json_service_body_becomes_ai_error PASSED     [  9%]
+tests/test_ai_openai.py::test_settings_providers_and_defaults PASSED     [ 10%]
+tests/test_ai_openai.py::test_settings_errors_before_any_request[env0-bilinmeyen AI_PROVIDER] PASSED [ 10%]
+tests/test_ai_openai.py::test_settings_errors_before_any_request[env1-API anahtar\u0131] PASSED [ 11%]
+tests/test_ai_openai.py::test_settings_errors_before_any_request[env2-model ad\u0131] PASSED [ 12%]
+tests/test_ai_openai.py::test_settings_errors_before_any_request[env3-API anahtar\u0131] PASSED [ 12%]
+tests/test_ai_openai.py::test_openai_request_shape PASSED                [ 13%]
+tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes[bad0] PASSED [ 13%]
+tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes[bad1] PASSED [ 14%]
+tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes[bad2] PASSED [ 14%]
+tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes[bad3] PASSED [ 15%]
+tests/test_ai_openai.py::test_openai_text_rejects_bad_shapes[bad4] PASSED [ 16%]
+tests/test_ai_openai.py::test_parse_text_handles_code_fence PASSED       [ 16%]
+tests/test_ai_openai.py::test_route_saves_openai_analysis PASSED         [ 17%]
+tests/test_ai_openai.py::test_route_survives_provider_errors[500-reply0-HTTP 500] PASSED [ 17%]
+tests/test_ai_openai.py::test_route_survives_provider_errors[429-reply1-HTTP 429] PASSED [ 18%]
+tests/test_ai_openai.py::test_route_survives_provider_errors[200-reply2-beklenen bi\xe7imde de\u011fil] PASSED [ 18%]
+tests/test_ai_openai.py::test_route_survives_provider_errors[200-reply3-JSON bulunamad\u0131] PASSED [ 19%]
+tests/test_ai_openai.py::test_route_survives_provider_errors[200-reply4-ge\xe7ersiz] PASSED [ 20%]
+tests/test_ai_openai.py::test_cli_entry PASSED                           [ 20%]
+tests/test_ai_openai.py::test_request_sends_app_user_agent PASSED        [ 21%]
+tests/test_ai_openai.py::test_http_error_shows_short_reason[reply0-HTTP 404 hatas\u0131 d\xf6nd\xfcrd\xfc (Model bulunamad\u0131 (model_not_found))] PASSED [ 21%]
+tests/test_ai_openai.py::test_http_error_shows_short_reason[reply1-HTTP 404 hatas\u0131 d\xf6nd\xfcrd\xfc (eri\u015fim reddedildi)] PASSED [ 22%]
+tests/test_ai_openai.py::test_http_error_shows_short_reason[reply2-HTTP 404 hatas\u0131 d\xf6nd\xfcrd\xfc] PASSED [ 22%]
+tests/test_ai_openai.py::test_http_error_shows_short_reason[<html>Eri\u015fim   engellendi</html>-(<html>Eri\u015fim engellendi</html>)] PASSED [ 23%]
+tests/test_auth.py::test_login_page_opens PASSED                         [ 24%]
+tests/test_auth.py::test_unauthenticated_redirects_to_login PASSED       [ 24%]
+tests/test_auth.py::test_login_success PASSED                            [ 25%]
+tests/test_auth.py::test_login_wrong_password PASSED                     [ 25%]
+tests/test_auth.py::test_logout_blocks_access PASSED                     [ 26%]
+tests/test_auth.py::test_developer_cannot_create_task PASSED             [ 26%]
+tests/test_auth.py::test_qa_cannot_create_task PASSED                    [ 27%]
+tests/test_auth.py::test_developer_cannot_report_defect PASSED           [ 28%]
+tests/test_defect_flow.py::test_every_status_has_transition_entry PASSED [ 28%]
+tests/test_defect_flow.py::test_developer_can_never_close_defect PASSED  [ 29%]
+tests/test_defect_flow.py::test_only_qa_and_admin_can_close PASSED       [ 29%]
+tests/test_defect_flow.py::test_developer_moves_only_own_defect PASSED   [ 30%]
+tests/test_defect_flow.py::test_closed_defect_has_no_moves PASSED        [ 30%]
+tests/test_defect_flow.py::test_validation_rejects_empty_required_fields PASSED [ 31%]
+tests/test_defect_flow.py::test_validation_rejects_unknown_values_and_accepts_valid PASSED [ 32%]
+tests/test_defect_flow.py::test_validation_rejects_too_long_title PASSED [ 32%]
+tests/test_defects.py::test_defect_saved_with_priority_assignee_module PASSED [ 33%]
+tests/test_defects.py::test_required_fields_cannot_be_empty PASSED       [ 33%]
+tests/test_defects.py::test_defect_lifecycle_dev_then_qa_closes PASSED   [ 34%]
+tests/test_defects.py::test_developer_cannot_close_defect_directly PASSED [ 34%]
+tests/test_defects.py::test_other_developer_cannot_move_defect PASSED    [ 35%]
+tests/test_defects.py::test_reopen_in_retest_sends_task_back_to_defect PASSED [ 36%]
+tests/test_defects.py::test_task_flow_still_syncs_defect_status PASSED   [ 36%]
+tests/test_defects.py::test_defect_list_pagination_and_count PASSED      [ 37%]
+tests/test_defects.py::test_defect_list_five_filters_combined PASSED     [ 37%]
+tests/test_defects.py::test_each_filter_works_alone PASSED               [ 38%]
+tests/test_defects.py::test_zero_result_search_and_injection_attempt PASSED [ 38%]
+tests/test_defects.py::test_ops_creates_live_defect PASSED               [ 39%]
+tests/test_defects.py::test_live_defect_requires_live_task_and_fields PASSED [ 40%]
+tests/test_defects.py::test_non_ops_roles_cannot_open_live_form PASSED   [ 40%]
+tests/test_defects.py::test_ops_has_no_other_privileges PASSED           [ 41%]
+tests/test_defects.py::test_defect_pages_require_login PASSED            [ 41%]
+tests/test_defects.py::test_unknown_defect_returns_404 PASSED            [ 42%]
+tests/test_defects.py::test_admin_assigns_defect_only_to_developers PASSED [ 42%]
+tests/test_defects.py::test_only_admin_can_assign_defect PASSED          [ 43%]
+tests/test_defects.py::test_add_defect_rejects_non_developer_assignee_and_bad_module PASSED [ 44%]
+tests/test_defects.py::test_sensitive_text_is_escaped_in_pages PASSED    [ 44%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Test Bekliyor-Null kontrol\xfc eklendi-True] PASSED [ 45%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Test Bekliyor-   -False] PASSED [ 45%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Kapand\u0131--False] PASSED [ 46%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Tekrar A\xe7\u0131ld\u0131-None-False] PASSED [ 46%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Kapand\u0131-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-False] PASSED [ 47%]
+tests/test_fix_retest.py::test_validate_move_note_rules[Kapand\u0131-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-True] PASSED [ 48%]
+tests/test_fix_retest.py::test_validate_move_note_rules[\u0130nceleniyor--True] PASSED [ 48%]
+tests/test_fix_retest.py::test_note_kind_and_task_move_kind PASSED       [ 49%]
+tests/test_fix_retest.py::test_defect_log_gaps PASSED                    [ 49%]
+tests/test_fix_retest.py::test_fix_without_note_is_rejected PASSED       [ 50%]
+tests/test_fix_retest.py::test_close_and_reopen_need_retest_note PASSED  [ 50%]
+tests/test_fix_retest.py::test_full_fix_retest_cycle_keeps_every_record PASSED [ 51%]
+tests/test_fix_retest.py::test_detail_page_shows_fix_and_retests_escaped PASSED [ 52%]
+tests/test_fix_retest.py::test_task_bulk_fix_requires_note_when_defects_open PASSED [ 52%]
+tests/test_fix_retest.py::test_task_approval_closes_defects_with_retest_record PASSED [ 53%]
+tests/test_fix_retest.py::test_task_without_defects_needs_no_note PASSED [ 53%]
+tests/test_fix_retest.py::test_seed_defect_log_is_complete PASSED        [ 54%]
+tests/test_fix_retest.py::test_csv_defect_log_has_fix_and_retest_columns PASSED [ 54%]
+tests/test_fix_retest.py::test_csv_neutralises_formula_in_fix_note PASSED [ 55%]
+tests/test_fix_retest.py::test_ops_and_other_dev_cannot_record_fix PASSED [ 56%]
+tests/test_fix_retest.py::test_migration_v2_to_v3_keeps_rows PASSED      [ 56%]
+tests/test_fix_retest.py::test_old_fixed_defect_without_note_is_labelled PASSED [ 57%]
+tests/test_release.py::test_clean_install_opens_app PASSED               [ 57%]
+tests/test_release.py::test_second_start_keeps_data PASSED               [ 58%]
+tests/test_release.py::test_requirements_cover_imports PASSED            [ 58%]
+tests/test_release.py::test_end_to_end_with_defect_fix_and_retest PASSED [ 59%]
+tests/test_reports_dates.py::test_report_shows_kpis_and_three_chart_types PASSED [ 60%]
+tests/test_reports_dates.py::test_report_without_data_does_not_crash PASSED [ 60%]
+tests/test_reports_dates.py::test_date_filter_changes_numbers PASSED     [ 61%]
+tests/test_reports_dates.py::test_trend_counts_events_on_their_own_dates PASSED [ 61%]
+tests/test_reports_dates.py::test_end_before_start_warns_and_ignores_filter PASSED [ 62%]
+tests/test_reports_dates.py::test_invalid_date_format_warns PASSED       [ 62%]
+tests/test_reports_dates.py::test_parse_range_cases PASSED               [ 63%]
+tests/test_reports_dates.py::test_long_range_is_trimmed PASSED           [ 64%]
+tests/test_reports_dates.py::test_csv_export_respects_range_and_encoding PASSED [ 64%]
+tests/test_reports_dates.py::test_csv_rejects_bad_range PASSED           [ 65%]
+tests/test_reports_dates.py::test_csv_neutralises_formula_injection PASSED [ 65%]
+tests/test_reports_dates.py::test_reports_have_print_rules PASSED        [ 66%]
+tests/test_reports_dates.py::test_chart_functions_edge_cases PASSED      [ 66%]
+tests/test_reports_dates.py::test_chart_labels_are_escaped PASSED        [ 67%]
+tests/test_review_fixes.py::test_b01_flake8_clean PASSED                 [ 68%]
+tests/test_review_fixes.py::test_b02_secret_key_not_hardcoded PASSED     [ 68%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[None-False] PASSED [ 69%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[-False] PASSED [ 69%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[0-False] PASSED [ 70%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[hay\u0131r-False] PASSED [ 70%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[1-True] PASSED [ 71%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[true-True] PASSED [ 72%]
+tests/test_review_fixes.py::test_b03_debug_off_by_default[EVET-True] PASSED [ 72%]
+tests/test_review_fixes.py::test_b04_csrf_unit_rules PASSED              [ 73%]
+tests/test_review_fixes.py::test_b04_post_without_token_is_rejected PASSED [ 73%]
+tests/test_review_fixes.py::test_b04_login_requires_token PASSED         [ 74%]
+tests/test_review_fixes.py::test_b04_every_post_form_has_token PASSED    [ 74%]
+tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server[form0-Ge\xe7ersiz \xf6ncelik de\u011feri.] PASSED [ 75%]
+tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server[form1-Ba\u015fl\u0131k bo\u015f b\u0131rak\u0131lamaz.] PASSED [ 76%]
+tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server[form2-developer olmal\u0131d\u0131r] PASSED [ 76%]
+tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server[form3-developer olmal\u0131d\u0131r] PASSED [ 77%]
+tests/test_review_fixes.py::test_b05_b06_new_task_validated_on_server[form4-en fazla 200] PASSED [ 77%]
+tests/test_review_fixes.py::test_b05_validate_task_form_unit PASSED      [ 78%]
+tests/test_review_fixes.py::test_b06_assign_only_to_developer PASSED     [ 78%]
+tests/test_review_fixes.py::test_b07_live_sets_live_at_only_on_live PASSED [ 79%]
+tests/test_review_fixes.py::test_b09_reset_asks_for_confirmation PASSED  [ 80%]
+tests/test_review_fixes.py::test_b09_reset_on_empty_database PASSED      [ 80%]
+tests/test_review_fixes.py::test_b10_assign_history_names_old_and_new PASSED [ 81%]
+tests/test_seed.py::test_seed_loads_fixed_project PASSED                 [ 81%]
+tests/test_seed.py::test_seed_is_idempotent PASSED                       [ 82%]
+tests/test_seed.py::test_seed_defects_are_realistic_and_varied PASSED    [ 82%]
+tests/test_seed.py::test_reset_then_seed_restores_same_counts PASSED     [ 83%]
+tests/test_seed.py::test_migration_maps_old_statuses_and_keeps_rows PASSED [ 84%]
+tests/test_seed.py::test_migrated_columns_match_fresh_schema PASSED      [ 84%]
+tests/test_seed.py::test_seed_command_line_entry PASSED                  [ 85%]
+tests/test_seed.py::test_project_page_lists_seed_data PASSED             [ 85%]
+tests/test_seed.py::test_project_page_without_seed_shows_hint PASSED     [ 86%]
+tests/test_seed.py::test_init_db_with_demo_loads_seed_on_first_run PASSED [ 86%]
+tests/test_timezone.py::test_to_local_converts_utc_text PASSED           [ 87%]
+tests/test_timezone.py::test_local_zone_default_and_fallback PASSED      [ 88%]
+tests/test_timezone.py::test_seed_writes_utc_like_the_app PASSED         [ 88%]
+tests/test_timezone.py::test_pages_and_csv_show_local_time PASSED        [ 89%]
+tests/test_timezone.py::test_report_day_uses_local_date PASSED           [ 89%]
+tests/test_ui_reports.py::test_board_page_opens_with_all_columns PASSED  [ 90%]
+tests/test_ui_reports.py::test_four_main_screens_open PASSED             [ 90%]
+tests/test_ui_reports.py::test_unknown_task_returns_404 PASSED           [ 91%]
+tests/test_ui_reports.py::test_reports_open_on_empty_db PASSED           [ 92%]
+tests/test_ui_reports.py::test_reports_use_real_data PASSED              [ 92%]
+tests/test_ui_reports.py::test_viewport_meta_for_mobile PASSED           [ 93%]
+tests/test_ui_reports.py::test_my_tasks_filter PASSED                    [ 93%]
+tests/test_workflow.py::test_task_saved_to_db_with_assignee PASSED       [ 94%]
+tests/test_workflow.py::test_assignee_can_be_changed PASSED              [ 94%]
+tests/test_workflow.py::test_invalid_transition_rejected PASSED          [ 95%]
+tests/test_workflow.py::test_transition_logged_in_history PASSED         [ 96%]
+tests/test_workflow.py::test_other_developer_cannot_move_task PASSED     [ 96%]
+tests/test_workflow.py::test_developer_cannot_approve PASSED             [ 97%]
+tests/test_workflow.py::test_defect_changes_status_and_close_on_approval PASSED [ 97%]
+tests/test_workflow.py::test_defect_not_allowed_in_wrong_status PASSED   [ 98%]
+tests/test_workflow.py::test_full_flow_to_live PASSED                    [ 98%]
+tests/test_workflow.py::test_rejected_returns_to_development PASSED      [ 99%]
+tests/test_workflow.py::test_transition_table_is_consistent PASSED       [100%]
+
+=============================== warnings summary ===============================
+tests/test_seed.py::test_project_page_lists_seed_data
+  /root/.local/lib/python3.13/site-packages/jinja2/nodes.py:140: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0224ecdc60>
+    for name, arg in zip(self.fields, fields):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_seed.py::test_project_page_lists_seed_data
+  /root/.local/lib/python3.13/site-packages/jinja2/nodes.py:140: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0224ece110>
+    for name, arg in zip(self.fields, fields):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_seed.py::test_project_page_lists_seed_data
+  /root/.local/lib/python3.13/site-packages/jinja2/nodes.py:140: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0224ecc5e0>
+    for name, arg in zip(self.fields, fields):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                          Stmts   Miss  Cover
+-------------------------------------------------
+ai.py                           120      5    96%
+app.py                          178      2    99%
+charts.py                        75      0   100%
+defect_flow.py                   64      0   100%
+defects.py                      153      0   100%
+migrate.py                       26      0   100%
+reporting.py                     94      0   100%
+reset.py                         33      1    97%
+security.py                      33      0   100%
+seed.py                          76      1    99%
+task_flow.py                     30      0   100%
+tests/conftest.py                63      0   100%
+tests/test_ai.py                100      0   100%
+tests/test_ai_openai.py         102      0   100%
+tests/test_auth.py               30      0   100%
+tests/test_defect_flow.py        29      0   100%
+tests/test_defects.py           124      0   100%
+tests/test_fix_retest.py        169      0   100%
+tests/test_release.py            46      0   100%
+tests/test_reports_dates.py      93      0   100%
+tests/test_review_fixes.py      118      0   100%
+tests/test_seed.py               88      0   100%
+tests/test_timezone.py           53      0   100%
+tests/test_ui_reports.py         34      0   100%
+tests/test_workflow.py           77      0   100%
+timeutil.py                      30      0   100%
+-------------------------------------------------
+TOTAL                          2038      9    99%
+================== 175 passed, 3 warnings in 72.61s (0:01:12) ==================

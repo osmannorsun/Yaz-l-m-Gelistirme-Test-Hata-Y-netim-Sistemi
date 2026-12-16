@@ -1,6 +1,7 @@
 """Defect rotaları: liste/filtre, detay, durum geçişi, canlı defect, AI analizi.
 
-Issue #28 (yaşam döngüsü), #29 (liste ve filtre), #31 (AI), #32 (canlı defect).
+Issue #28 (yaşam döngüsü), #29 (liste ve filtre), #31 (AI), #32 (canlı defect),
+#16 (düzeltme notu), #19 (retest kaydı).
 Rotalar ince tutulur; iş kuralları defect_flow.py ve ai.py içindedir.
 """
 import json
@@ -8,8 +9,9 @@ import json
 from flask import abort, flash, g, redirect, render_template, request, url_for
 
 import ai
-from defect_flow import (DEFECT_STATUSES, ENVIRONMENTS, PRIORITIES, SEVERITIES,
-                         allowed_defect_moves, validate_defect_form)
+from defect_flow import (DEFECT_STATUSES, ENVIRONMENTS, PRIORITIES, RETEST_RESULT,
+                         SEVERITIES, allowed_defect_moves, note_kind, validate_defect_form,
+                         validate_move_note)
 
 PER_PAGE = 10
 LIST_SELECT = ("SELECT d.*, t.title AS task_title, m.name AS module, a.full_name AS assignee "
@@ -44,6 +46,18 @@ def build_filters(args):
         clauses.append("(d.title LIKE ? OR d.description LIKE ?)")
         params += ["%" + q + "%"] * 2
     return clauses, params
+
+
+def record_fix(d, defect_id, note):
+    """Defect'in düzeltme notunu ve düzeltme zamanını yazar (Issue #16)."""
+    d.execute("UPDATE defects SET fix_note=?, fixed_at=CURRENT_TIMESTAMP WHERE id=?",
+              (note, defect_id))
+
+
+def record_retest(d, defect_id, user_id, result, note):
+    """Retest sonucunu retests tablosuna ekler (Issue #19)."""
+    d.execute("INSERT INTO retests(defect_id,user_id,result,note) VALUES(?,?,?,?)",
+              (defect_id, user_id, result, note))
 
 
 def register(app, db, log, roles):
@@ -93,7 +107,12 @@ def register(app, db, log, roles):
         moves = allowed_defect_moves(row["status"], g.user["role"],
                                      row["assignee_id"] == g.user["id"])
         analysis = json.loads(row["ai_analysis"]) if row["ai_analysis"] else None
+        retests = db().execute(
+            "SELECT r.*, u.full_name FROM retests r LEFT JOIN users u ON u.id=r.user_id "
+            "WHERE r.defect_id=? ORDER BY r.id DESC", (did,)).fetchall()
+        note_required = bool(moves) and all(note_kind(m) for m in moves)
         return render_template("defect_detail.html", d=row, moves=moves, ai=analysis,
+                               retests=retests, note_required=note_required,
                                can_analyze=g.user["role"] in ("admin", "qa", "developer"),
                                **lookups())
 
@@ -104,10 +123,19 @@ def register(app, db, log, roles):
         if target not in allowed_defect_moves(row["status"], g.user["role"],
                                               row["assignee_id"] == g.user["id"]):
             abort(403)
+        note = (request.form.get("note") or "").strip()
+        errors = validate_move_note(target, note)
+        if errors:
+            for msg in errors:
+                flash(msg)
+            return redirect(url_for("defect_detail", did=did))
         d = db()
         d.execute("UPDATE defects SET status=? WHERE id=?", (target, did))
         if target == "Test Bekliyor":
-            d.execute("UPDATE defects SET fixed_at=CURRENT_TIMESTAMP WHERE id=?", (did,))
+            record_fix(d, did, note)
+            log(row["task_id"], None, None, f"Defect #{did} düzeltme notu: {note}")
+        if target in RETEST_RESULT:
+            record_retest(d, did, g.user["id"], RETEST_RESULT[target], note)
         if target == "Kapandı":
             d.execute("UPDATE defects SET closed_at=CURRENT_TIMESTAMP WHERE id=?", (did,))
         if target == "Tekrar Açıldı":

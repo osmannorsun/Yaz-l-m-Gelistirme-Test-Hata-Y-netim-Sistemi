@@ -51,41 +51,53 @@ def test_developer_cannot_approve(admin):
 def test_defect_changes_status_and_close_on_approval(admin):
     """Issue #11: defect açılınca durum değişir, onayda defect kapanır."""
     tid = make_task(admin)
-    as_user(admin, "dev1", "dev123"); move(admin, tid, "Testing")
+    as_user(admin, "dev1", "dev123")
+    move(admin, tid, "Testing")
     as_user(admin, "qa1", "qa123")
     defect = {"title": "Buton çalışmıyor", "description": "x", "severity": "Critical",
               "priority": "High"}
     r = admin.post(f"/tasks/{tid}/defect", data=defect)
     assert r.status_code == 302
     assert db_one("SELECT status FROM tasks WHERE id=?", tid)[0] == "Defect"
-    assert db_one("SELECT status, severity FROM defects WHERE task_id=?", tid) == ("Açık", "Critical")
-    as_user(admin, "dev1", "dev123"); move(admin, tid, "Fix"); move(admin, tid, "Retest")
+    assert db_one("SELECT status, severity FROM defects WHERE task_id=?", tid) == \
+        ("Açık", "Critical")
+    as_user(admin, "dev1", "dev123")
+    move(admin, tid, "Fix")
+    move(admin, tid, "Retest")
     assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Test Bekliyor"
-    as_user(admin, "qa1", "qa123"); move(admin, tid, "QA Approved")
+    as_user(admin, "qa1", "qa123")
+    move(admin, tid, "QA Approved")
     assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Kapandı"
 
 
 def test_defect_not_allowed_in_wrong_status(admin):
     tid = make_task(admin)
     as_user(admin, "qa1", "qa123")
-    r = admin.post(f"/tasks/{tid}/defect", data={"title": "h", "description": "", "severity": "Minor"})
+    r = admin.post(f"/tasks/{tid}/defect",
+                   data={"title": "h", "description": "", "severity": "Minor"})
     assert r.status_code == 403   # task henüz Testing'de değil
 
 
 def test_full_flow_to_live(admin):
     """Issue #15: Task Live'a kadar tüm akıştan geçiyor (uçtan uca)."""
     tid = make_task(admin)
-    as_user(admin, "dev1", "dev123"); assert move(admin, tid, "Testing").status_code == 302
-    as_user(admin, "qa1", "qa123");   assert move(admin, tid, "QA Approved").status_code == 302
-    as_user(admin, "admin", "admin123"); assert move(admin, tid, "Live").status_code == 302
+    as_user(admin, "dev1", "dev123")
+    assert move(admin, tid, "Testing").status_code == 302
+    as_user(admin, "qa1", "qa123")
+    assert move(admin, tid, "QA Approved").status_code == 302
+    as_user(admin, "admin", "admin123")
+    assert move(admin, tid, "Live").status_code == 302
     assert db_one("SELECT status, live_at IS NOT NULL FROM tasks WHERE id=?", tid) == ("Live", 1)
 
 
 def test_rejected_returns_to_development(admin):
     tid = make_task(admin)
-    as_user(admin, "dev1", "dev123"); move(admin, tid, "Testing")
-    as_user(admin, "qa1", "qa123");   move(admin, tid, "Rejected")
-    as_user(admin, "admin", "admin123"); move(admin, tid, "Development")
+    as_user(admin, "dev1", "dev123")
+    move(admin, tid, "Testing")
+    as_user(admin, "qa1", "qa123")
+    move(admin, tid, "Rejected")
+    as_user(admin, "admin", "admin123")
+    move(admin, tid, "Development")
     assert db_one("SELECT status FROM tasks WHERE id=?", tid)[0] == "Development"
 
 

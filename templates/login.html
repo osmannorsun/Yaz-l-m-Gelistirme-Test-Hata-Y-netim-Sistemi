@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block body %}
-<form method="post" class="card narrow"><h2>Giriş</h2>
+<form method="post" class="card narrow"><h2>Giriş</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label>Kullanıcı adı<input name="username" required autofocus></label>
 <label>Şifre<input name="password" type="password" required></label>
 <button class="btn">Giriş yap</button>

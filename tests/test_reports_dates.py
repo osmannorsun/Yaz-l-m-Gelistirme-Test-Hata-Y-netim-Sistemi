@@ -4,7 +4,12 @@ from datetime import date, timedelta
 
 import charts
 import reporting
+import timeutil
 from conftest import _tmp, as_user
+
+# Uygulama günleri yerel saate göre sayar (timeutil); testler de aynı kuralı kullanır.
+TODAY = timeutil.local_today
+LOCAL_DAY = "date(created_at, '" + timeutil.sqlite_offset() + "')"
 
 
 def _collect(start, end):
@@ -39,9 +44,9 @@ def test_report_without_data_does_not_crash(admin):
 
 
 def test_date_filter_changes_numbers(seeded):
-    start = date.today() - timedelta(days=7)
-    data = _collect(start, date.today())
-    expected = _count_defects("date(created_at) >= ?", start.isoformat())
+    start = TODAY() - timedelta(days=7)
+    data = _collect(start, TODAY())
+    expected = _count_defects(LOCAL_DAY + " >= ?", start.isoformat())
     assert data["kpi"]["all_defects"] == expected and 0 < expected < 13
     assert sum(r["c"] for r in data["by_sev"]) == expected
     assert sum(r["c"] for r in data["by_module"]) == expected
@@ -49,7 +54,7 @@ def test_date_filter_changes_numbers(seeded):
 
 
 def test_trend_counts_events_on_their_own_dates(seeded):
-    data = _collect(date.today() - timedelta(days=29), date.today())
+    data = _collect(TODAY() - timedelta(days=29), TODAY())
     opened = dict(data["trend_series"])["Açılan"]
     assert sum(opened) == 13
     closed = dict(data["trend_series"])["Kapanan"]
@@ -89,9 +94,9 @@ def test_csv_export_respects_range_and_encoding(seeded):
     body = r.get_data(as_text=True)
     assert body.startswith("﻿") and len(body.strip().splitlines()) == 14
     assert "Canlıda rapor tarih aralığını" in body       # Türkçe karakterler bozulmaz
-    start = (date.today() - timedelta(days=7)).isoformat()
+    start = (TODAY() - timedelta(days=7)).isoformat()
     part = seeded.get("/reports/export.csv?start=" + start).get_data(as_text=True)
-    assert len(part.strip().splitlines()) - 1 == _count_defects("date(created_at) >= ?", start)
+    assert len(part.strip().splitlines()) - 1 == _count_defects(LOCAL_DAY + " >= ?", start)
 
 
 def test_csv_rejects_bad_range(seeded):

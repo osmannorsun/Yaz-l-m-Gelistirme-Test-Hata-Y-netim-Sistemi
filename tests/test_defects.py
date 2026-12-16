@@ -37,10 +37,16 @@ def test_defect_lifecycle_dev_then_qa_closes(admin):
     did = db_one("SELECT id FROM defects")[0]
     as_user(admin, "dev1", "dev123")
     assert admin.post(f"/defects/{did}/move", data={"target": "İnceleniyor"}).status_code == 302
-    assert admin.post(f"/defects/{did}/move", data={"target": "Test Bekliyor"}).status_code == 302
-    assert db_one("SELECT fixed_at IS NOT NULL FROM defects WHERE id=?", did)[0] == 1
+    # Issue #16: düzeltme notu zorunlu; test notu gönderir ve saklandığını da denetler.
+    assert admin.post(f"/defects/{did}/move", data={"target": "Test Bekliyor",
+                                                    "note": "Null kontrolü eklendi"}
+                      ).status_code == 302
+    assert db_one("SELECT fixed_at IS NOT NULL, fix_note FROM defects WHERE id=?",
+                  did) == (1, "Null kontrolü eklendi")
     as_user(admin, "qa1", "qa123")
-    assert admin.post(f"/defects/{did}/move", data={"target": "Kapandı"}).status_code == 302
+    assert admin.post(f"/defects/{did}/move", data={"target": "Kapandı",
+                                                    "note": "Adımlar tekrarlandı, geçti"}
+                      ).status_code == 302
     assert db_one("SELECT status, closed_at IS NOT NULL FROM defects WHERE id=?",
                   did) == ("Kapandı", 1)
 
@@ -65,7 +71,9 @@ def test_other_developer_cannot_move_defect(admin):
 def test_reopen_in_retest_sends_task_back_to_defect(seeded):
     # Örnek veri: #6 Test Bekliyor, bağlı task Retest durumunda
     as_user(seeded, "qa1", "qa123")
-    assert seeded.post("/defects/6/move", data={"target": "Tekrar Açıldı"}).status_code == 302
+    # Issue #19 ile retest notu zorunlu oldu.
+    assert seeded.post("/defects/6/move", data={"target": "Tekrar Açıldı",
+                                                "note": "Hata yeniden oluştu"}).status_code == 302
     assert db_one("SELECT status FROM defects WHERE id=6")[0] == "Tekrar Açıldı"
     tid = db_one("SELECT task_id FROM defects WHERE id=6")[0]
     assert db_one("SELECT status FROM tasks WHERE id=?", tid)[0] == "Defect"
@@ -77,8 +85,10 @@ def test_task_flow_still_syncs_defect_status(admin):
     admin.post(f"/tasks/{tid}/defect", data=FORM)
     as_user(admin, "dev1", "dev123")
     admin.post(f"/tasks/{tid}/move", data={"target": "Fix", "note": ""})
-    admin.post(f"/tasks/{tid}/move", data={"target": "Retest", "note": ""})
-    assert db_one("SELECT status FROM defects WHERE task_id=?", tid)[0] == "Test Bekliyor"
+    # Issue #16: açık defect'i etkileyen Fix -> Retest geçişinde not zorunlu, defect'e işlenir.
+    admin.post(f"/tasks/{tid}/move", data={"target": "Retest", "note": "Toplam hesabı düzeldi"})
+    assert db_one("SELECT status, fix_note FROM defects WHERE task_id=?", tid) == \
+        ("Test Bekliyor", "Toplam hesabı düzeldi")
 
 
 def test_defect_list_pagination_and_count(seeded):

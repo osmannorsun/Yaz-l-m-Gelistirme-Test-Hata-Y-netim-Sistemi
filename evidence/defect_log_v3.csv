@@ -1,0 +1,14 @@
+﻿ID;Task;Başlık;Modül;Önem;Öncelik;Durum;Atanan;Ortam;Açılış;Düzeltme;Kapanış;Düzeltme notu;Son retest
+1;Giriş ekranı ve oturum yönetimi;Hatalı şifrede yanıltıcı mesaj;Kullanıcı Girişi;Minor;Low;Kapandı;Ali Yılmaz;Test;2026-11-20 23:32:44;2026-11-21 23:32:44;2026-11-22 23:32:44;Mesaj tek ve net bir uyarıya sadeleştirildi.;Geçti: Tekrarlama adımları yeniden uygulandı, hata oluşmadı.
+2;Giriş ekranı ve oturum yönetimi;Oturum süresi dolunca boş sayfa;Kullanıcı Girişi;Major;High;Kapandı;Ali Yılmaz;Test;2026-11-21 23:32:44;2026-11-23 23:32:44;2026-11-24 23:32:44;Süresi dolan oturum giriş sayfasına yönlendiriliyor.;Geçti: Tekrarlama adımları yeniden uygulandı, hata oluşmadı.
+3;Giriş ekranı ve oturum yönetimi;Canlıda Safari'de giriş butonu tepki vermiyor;Kullanıcı Girişi;Critical;Critical;Açık;Ali Yılmaz;Canlı Ortam;2026-12-12 23:32:44;;;;
+4;Sepete ürün ekleme;Adet 0 girilince sepet toplamı negatif;Sepet ve Ödeme;Critical;High;Açık;Ayşe Demir;Test;2026-12-04 23:32:44;;;;
+5;Sepete ürün ekleme;Sepet sayacı güncellenmiyor;Sepet ve Ödeme;Major;Medium;İnceleniyor;Ayşe Demir;Test;2026-12-05 23:32:44;;;;
+6;Kart ile ödeme;Geçersiz kart numarası kabul ediliyor;Sepet ve Ödeme;Critical;Critical;Kapandı;Ali Yılmaz;Test;2026-12-07 23:32:44;2026-12-16 23:32:47;2026-12-16 23:32:47;Luhn kontrolüne ek olarak tüm-1 kalıbı engellendi.;Geçti: Geçersiz kart numaraları reddediliyor, geçerli kartla ödeme başarılı.
+7;Kart ile ödeme;Ödeme sonrası mükerrer sipariş;Sepet ve Ödeme;Major;High;Tekrar Açıldı;Ali Yılmaz;Test;2026-12-08 23:32:44;2026-12-10 23:32:44;;Gönder butonu ikinci tıklamada pasif yapıldı.;Kaldı: Tekrarlama adımlarında hata yeniden oluştu.
+8;Ürün arama ve filtre;Aramada ı/i harfleri ayırt ediliyor;Ürün Kataloğu;Minor;Low;Kapandı;Ayşe Demir;Test;2026-12-03 23:32:44;2026-12-05 23:32:44;2026-12-06 23:32:44;Arama Türkçe küçük harf dönüşümüyle yapılıyor.;Geçti: Tekrarlama adımları yeniden uygulandı, hata oluşmadı.
+9;Ürün arama ve filtre;Sayfalama son sayfada boş;Ürün Kataloğu;Major;Medium;Kapandı;Ayşe Demir;Test;2026-12-04 23:32:44;2026-12-07 23:32:44;2026-12-08 23:32:44;Son sayfa ofseti tavan bölmeyle hesaplanıyor.;Geçti: Tekrarlama adımları yeniden uygulandı, hata oluşmadı.
+10;Ürün detay sayfası;Görsel yüklenmezse sayfa bozuluyor;Ürün Kataloğu;Major;Medium;İnceleniyor;Ali Yılmaz;Test;2026-12-09 23:32:44;;;;
+11;Ürün detay sayfası;Fiyat iki ondalık göstermiyor;Ürün Kataloğu;Minor;Low;Açık;Ali Yılmaz;Test;2026-12-10 23:32:44;;;;
+12;Yönetici satış raporu;Canlıda rapor tarih aralığını yanlış hesaplıyor;Raporlama;Major;High;Açık;Ayşe Demir;Canlı Ortam;2026-12-14 23:32:44;;;;
+13;Yönetici satış raporu;CSV'de Türkçe karakterler bozuk;Raporlama;Minor;Medium;Kapandı;Ayşe Demir;Test;2026-12-11 23:32:44;2026-12-12 23:32:44;2026-12-13 23:32:44;CSV çıktısına UTF-8 BOM eklendi.;Geçti: Tekrarlama adımları yeniden uygulandı, hata oluşmadı.

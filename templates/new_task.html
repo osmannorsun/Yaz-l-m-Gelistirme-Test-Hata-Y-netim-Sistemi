@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block body %}
-<form method="post" class="card narrow"><h2>Yeni Task</h2>
+<form method="post" class="card narrow"><h2>Yeni Task</h2><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label>Başlık<input name="title" required></label>
 <label>Açıklama<textarea name="description" rows="5"></textarea></label>
 <label>Öncelik<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label>

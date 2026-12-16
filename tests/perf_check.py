@@ -18,6 +18,7 @@ DBF = os.path.join(tempfile.mkdtemp(), "perf.db")
 os.environ["TASKFLOW_DB"] = DBF
 
 import app as A  # noqa: E402
+import security  # noqa: E402
 import seed  # noqa: E402
 
 
@@ -52,7 +53,10 @@ def main():
     load()
     A.app.config["TESTING"] = True
     c = A.app.test_client()
-    c.post("/login", data={"username": "admin", "password": "admin123"})
+    with c.session_transaction() as sess:          # Issue #17 / B-04: CSRF jetonu
+        token = sess[security.CSRF_SESSION_KEY] = security.new_token()
+    c.post("/login", data={"username": "admin", "password": "admin123",
+                           security.CSRF_FIELD: token})
     cases = {
         "Liste (filtresiz)": "/defects",
         "5 filtre birlikte": FILTERS,

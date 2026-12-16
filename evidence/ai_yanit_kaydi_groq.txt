@@ -1,0 +1,41 @@
+Issue #31 - Gerçek yapay zeka servisi yanıt kaydı
+================================================
+
+Tarih        : 16.12.2026, 23:48 (TSİ)
+Ortam        : Ekip üyesinin Windows bilgisayarı, PowerShell, Python 3.12
+Sağlayıcı    : Groq (OpenAI uyumlu Chat Completions API)
+Model        : openai/gpt-oss-20b
+Ayarlar      : AI_PROVIDER=groq, AI_MODEL=openai/gpt-oss-20b, AI_API_KEY=(gizli, kayda alınmadı)
+Komut        : python ai.py "Sepet toplamı negatif" "1) Ürün ekle 2) Adedi 0 yap"
+Çıkış kodu   : 0 (başarılı)
+
+Yanıt (ai.py çıktısı, olduğu gibi):
+{
+  "severity": "Major",
+  "priority": "High",
+  "module": null,
+  "duplicate_of": null,
+  "duplicate_title": null,
+  "analysis": "Miktar sıfır olduğunda indirim veya vergi hesaplaması yanlışlıkla toplamı negatif yapıyor.",
+  "suggestion": "Miktar sıfır olduğunda toplamı sıfır olarak ayarlayın ve indirim/vergiyi sıfırdan büyük olamaz şekilde kontrol edin."
+}
+
+Kriter kontrolü (Issue #31: "en az 2 alanı anlamlı ve hatasız önerir"):
+  - severity "Major"  -> izinli değerlerden (Minor, Major, Critical)            : UYGUN
+  - priority "High"   -> izinli değerlerden (Low, Medium, High, Critical)       : UYGUN
+  - analysis          -> dolu, hata metniyle ilgili olası neden                 : UYGUN
+  - suggestion        -> dolu, uygulanabilir çözüm önerisi                       : UYGUN
+  - module null       -> komut satırı denemesinde modül listesi gönderilmez;
+                         uygulama içinden analizde örnek projenin modülleri gönderilir.
+
+Doğrulama sırasında bulunan ve düzeltilen hata:
+  1) İlk denemede ai.py "servis HTTP 403 hatası" verdi. Aynı anahtarla PowerShell
+     (Invoke-RestMethod) isteği başarılı oldu; yani anahtar/hesap sorunsuzdu. Neden:
+     Groq, Python'un varsayılan "Python-urllib" istek kimliğini engelliyor.
+     Düzeltme: istekler "TaskFlow/1.0" kimliğiyle gönderiliyor (ai.USER_AGENT, TC-140).
+  2) max_tokens=600 düşünme adımı olan modelde yanıtı kesebiliyordu (finish_reason=length
+     gözlendi). Düzeltme: ai.MAX_TOKENS=1500 (TC-125).
+  3) HTTP hatalarında servisin kısa açıklaması artık mesaja ekleniyor (TC-141).
+
+Hata yolu kanıtı: evidence/screenshots_v3/31_2_ai_anahtar_yok_hata_mesaji.png
+(anahtar yokken kullanıcı bilgilendirilir, defect kaydı etkilenmez).
