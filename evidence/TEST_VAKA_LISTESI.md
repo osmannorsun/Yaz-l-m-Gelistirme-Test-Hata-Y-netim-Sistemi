@@ -5,7 +5,7 @@ TC-01..TC-26 zip'teki mevcut testlerdir (sıra: `evidence/test_ciktisi.txt`'teki
 Not: Önceki sohbetteki Test_Results_Doc farklı bir numaralama kullanıyorsa, o belgeyle bu liste elle eşleştirilmelidir (o belge zip'te yok, kontrol edemedim).
 `@pytest.mark.parametrize` kullanan vakalar tek TC olarak sayıldı (parametre sayısı ayrı geçer).
 
-Toplam vaka: 141 (TC-140/141: Groq doğrulamasında bulunan istek kimliği ve hata açıklaması; TC-93…TC-134: In progress kartları #16, #17, #19, #20, #31; TC-135…TC-139: saat dilimi tutarlılığı)
+Toplam vaka: 147 (TC-142…TC-147: Hafta 8 #18 metrikler ve Defect Log; TC-140/141: Groq doğrulamasında bulunan istek kimliği ve hata açıklaması; TC-93…TC-134: In progress kartları #16, #17, #19, #20, #31; TC-135…TC-139: saat dilimi tutarlılığı)
 
 | TC | Test (dosya::fonksiyon) | Açıklama | Kart |
 |---|---|---|---|
@@ -150,3 +150,9 @@ Toplam vaka: 141 (TC-140/141: Groq doğrulamasında bulunan istek kimliği ve ha
 | TC-139 | `tests/test_timezone.py::test_report_day_uses_local_date` | UTC'de 16 Aralık 22:30 olan kayıt, yerel günü olan 17 Aralık'ta sayılır. | Saat tutarlılığı |
 | TC-140 | `tests/test_ai_openai.py::test_request_sends_app_user_agent` | istek 'TaskFlow/1.0' kimliğiyle gider (Groq 'Python-urllib' kimliğini 403 ile engelledi; bu değişiklikten sonra gerçek Groq çağrısı başarılı oldu, 16.12.2026). | #31 |
 | TC-141 | `tests/test_ai_openai.py::test_http_error_shows_short_reason` | HTTP hata gövdesindeki açıklama kısaltılıp tek satır olarak mesaja eklenir. | #31 |
+| TC-142 | `tests/test_metrics.py::test_junit_summary_and_pass_rate` | JUnit özetinden geçen/başarısız/atlanan sayılır; atlananlar paydaya girmez. | #18 |
+| TC-143 | `tests/test_metrics.py::test_coverage_lookup` | kapsam JSON'undan dosya ve toplam yüzdesi okunur; olmayan dosya hata verir. | #18 |
+| TC-144 | `tests/test_metrics.py::test_defect_stats_counts_open_blocking` | açık Major sayılır, Info açık kalsa da engelleyici sayılmaz, kapanış oranı doğru. | #18 |
+| TC-145 | `tests/test_metrics.py::test_targets_follow_sqap_section_7` | hedefler SQAP bölüm 7 ile aynı; karşılaştırma yönü doğru. | #18 |
+| TC-146 | `tests/test_metrics.py::test_table_puts_target_and_result_side_by_side` | tabloda her metrik için hedef ve sonuç yan yana; karşılanmayan ✘ ile işaretli. | #18 |
+| TC-147 | `tests/test_metrics.py::test_project_defect_log_is_complete` | Defect Log'daki her kayıtta önem, durum, düzeltme ve doğrulama bilgisi var. | #18 |

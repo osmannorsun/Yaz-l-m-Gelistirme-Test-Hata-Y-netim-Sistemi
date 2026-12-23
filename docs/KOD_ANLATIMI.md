@@ -19,6 +19,18 @@ Kural: `app.py` sadece bağlar; iş kuralları Flask'tan bağımsız modüllerde
 | `reset.py` | Task/defect/retest/geçmişi siler (B-09) | "Onay ister (EVET) ya da `--yes`; boş veritabanında da çökmez." |
 | `tests/conftest.py` | Geçici DB, `CsrfClient`, AI ortam izolasyonu | "Testler CSRF'i kapatmaz; tarayıcı gibi jetonu gönderir. Gerçek AI anahtarı testlere sızmaz." |
 
+## Hafta 8 (#18, #21, #22, #23, #24)
+
+| Modül / dosya | Ne yapar | Sunumda ne söylenir |
+|---|---|---|
+| `tools/kalite_metrikleri.py` | pytest + kapsam ölçümünü çalıştırır, Defect Log'u okur, SQAP hedefleriyle yan yana tablo yazar | "Metrikleri elle doldurmadık; tek komutla ölçülüyor ve tekrarlanabiliyor." |
+| `evidence/METRIK_TABLOSU.md` | 5 metrik: hedef / sonuç / durum | "5 hedeften 4'ü tuttu; ilk seferde geçme örnek veride %0, nedenini saklamadık." |
+| `evidence/proje_defect_log.csv` | Projenin kendi hataları: B-01…B-10, D-11…D-14 | "Her hatanın önemi, düzeltmesi ve onu doğrulayan test numarası var." |
+| `RELEASE_NOTES.md` | Özellikler, düzeltmeler, bilinen sorunlar, kurulum | "Kurulum adımlarını temiz ortamda harfiyen uyguladık; çıktı evidence'ta." |
+| `evidence/AUDIT_RAPORU.md` | SQAP'ın 22 maddesi ↔ gerçek kayıtlar; 12 uygunsuzluk + aksiyon | "En büyük açığımız konfigürasyon yönetimiydi: etiket, CHANGELOG, commit mesajları." |
+| `docs/SUREC_IYILESTIRME.md` | 8 iyileştirme maddesi, her biri kanıtlı ve ölçülebilir | "Sahte sunucuyla geçen test gerçek servis hatasını göstermedi; bunu süreç maddesi yaptık." |
+| `CHANGELOG.md` | Sürüm geçmişi, commit'lerle eşlenmiş | "v1.0 etiketi bu commit'ten sonra atılıyor." |
+
 ## Kart → kod → test
 
 | Kart | Kod | Testler |
