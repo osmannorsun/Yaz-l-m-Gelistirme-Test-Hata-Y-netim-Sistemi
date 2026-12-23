@@ -19,8 +19,8 @@
 | 9 | Gizli anahtar / hata ayıklama ayarı güvenli | ✔ Düzeltildi (#17) | B-02, B-03 |
 | 10 | CSRF koruması | ✔ Düzeltildi (#17) | B-04 |
 | 11 | Hata durumları yönetiliyor (403/404) | ✔ Uygun | `abort(403/404)` testli |
-| 12 | Yorum / docstring | Kısmen | Karmaşık yerlerde yorum var, fonksiyon docstring'i yok |
-| 13 | Birim/entegrasyon testi var | ✔ Uygun | 26 test, kapsam %98+ |
+| 12 | Yorum / docstring | ✔ Uygun (21.12.2026 güncellendi, U-08) | Tüm modül ve fonksiyonlarda PEP 257 docstring var |
+| 13 | Birim/entegrasyon testi var | ✔ Uygun | 181 test (21.12.2026), app.py kapsamı %98.9 – `evidence/METRIK_TABLOSU.md` |
 | 14 | Bağımlılıklar requirements.txt'de | ✔ Düzeltildi | pytest, pytest-cov eklendi |
 | 15 | DB / __pycache__ repoda yok | ✔ Düzeltildi | `.gitignore` eklendi |
 

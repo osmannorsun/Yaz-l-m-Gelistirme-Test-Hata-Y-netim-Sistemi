@@ -14,7 +14,8 @@ import task_flow
 from conftest import ROOT, _tmp, as_user, db_one, make_task
 
 PROJECT_PY = ["app.py", "ai.py", "charts.py", "defect_flow.py", "defects.py", "migrate.py",
-              "reporting.py", "reset.py", "security.py", "seed.py", "task_flow.py", "tests"]
+              "reporting.py", "reset.py", "security.py", "seed.py", "task_flow.py",
+              "timeutil.py", "tools", "tests"]
 
 
 def test_b01_flake8_clean():

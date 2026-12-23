@@ -64,12 +64,14 @@ def register(app, db, log, roles):
     """Defect rotalarını uygulamaya bağlar (app.py'dan çağrılır)."""
 
     def lookups():
+        """Formlarda kullanılan sabit listeleri ve modülleri döndürür."""
         d = db()
         return {"modules": d.execute("SELECT * FROM modules ORDER BY name").fetchall(),
                 "devs": d.execute("SELECT * FROM users WHERE role='developer'").fetchall()}
 
     @app.route("/project")
     def project_overview():
+        """Sabit proje, modüller ve test senaryoları sayfası."""
         d = db()
         return render_template(
             "project.html",
@@ -86,6 +88,7 @@ def register(app, db, log, roles):
 
     @app.route("/defects")
     def defect_list():
+        """Defect listesi: çoklu filtre, arama ve sayfalama."""
         clauses, params = build_filters(request.args)
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
         d = db()
@@ -103,6 +106,7 @@ def register(app, db, log, roles):
 
     @app.route("/defects/<int:did>")
     def defect_detail(did):
+        """Defect detayı: geçişler, düzeltme notu, retest kayıtları, AI analizi."""
         row = db().execute(DETAIL_SELECT, (did,)).fetchone() or abort(404)
         moves = allowed_defect_moves(row["status"], g.user["role"],
                                      row["assignee_id"] == g.user["id"])
@@ -118,6 +122,7 @@ def register(app, db, log, roles):
 
     @app.post("/defects/<int:did>/move")
     def defect_move(did):
+        """Defect durumunu değiştirir; düzeltme/retest notunu kaydeder (#16/#19)."""
         row = db().execute("SELECT * FROM defects WHERE id=?", (did,)).fetchone() or abort(404)
         target = request.form.get("target", "")
         if target not in allowed_defect_moves(row["status"], g.user["role"],
@@ -152,6 +157,7 @@ def register(app, db, log, roles):
     @app.post("/defects/<int:did>/assign")
     @roles("admin")
     def defect_assign(did):
+        """Defect'i bir developer'a atar (yalnızca developer kabul edilir)."""
         row = db().execute("SELECT * FROM defects WHERE id=?", (did,)).fetchone() or abort(404)
         who = request.form.get("assignee_id", "")
         if who:
@@ -167,6 +173,7 @@ def register(app, db, log, roles):
     @app.post("/defects/<int:did>/analyze")
     @roles("qa", "developer")
     def defect_analyze(did):
+        """Defect metnini yapay zekayla analiz eder; hata olursa mesaj gösterir (#31)."""
         row = db().execute("SELECT * FROM defects WHERE id=?", (did,)).fetchone() or abort(404)
         modules = [m["name"] for m in db().execute("SELECT name FROM modules")]
         known = [(r["id"], r["title"]) for r in db().execute(
@@ -184,6 +191,7 @@ def register(app, db, log, roles):
     @app.post("/tasks/<int:tid>/defect")
     @roles("qa")
     def add_defect(tid):
+        """QA task üzerinden defect açar; task Defect durumuna geçer."""
         t = db().execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone() or abort(404)
         if t["status"] not in ("Testing", "Retest"):
             abort(403)
@@ -215,6 +223,7 @@ def register(app, db, log, roles):
     @app.route("/defects/live", methods=["GET", "POST"])
     @roles("ops")
     def defect_live():
+        """Ops rolü için canlı ortam defect formu (#32)."""
         d = db()
         live_tasks = d.execute("SELECT id, title FROM tasks WHERE status='Live' "
                                "ORDER BY id DESC").fetchall()

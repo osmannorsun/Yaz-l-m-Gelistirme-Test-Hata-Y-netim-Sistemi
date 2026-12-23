@@ -72,6 +72,7 @@ def line_svg(labels, series, label="Çizgi grafik", width=640, height=230):
     n = len(labels)
 
     def xy(i, v):
+        """i. noktanın SVG koordinatlarını döndürür."""
         x = left + (pw * i / (n - 1) if n > 1 else pw / 2)
         return x, top + ph - ph * v / ymax
 

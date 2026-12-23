@@ -84,6 +84,7 @@ def collect(d, start, end):
     dw, dp = _between("d.created_at", start, end)
 
     def one(sql, params):
+        """Tek değer döndüren sorguyu çalıştırır."""
         return d.execute(sql, params).fetchone()[0]
 
     passed = one("SELECT COUNT(*) FROM tasks t WHERE t.status IN ('QA Approved','Live')" + tw, tp)
@@ -137,6 +138,7 @@ def register(app, db):
 
     @app.route("/reports")
     def reports():
+        """Rapor ekranı: KPI, grafikler, tarih aralığı filtresi."""
         start_raw, end_raw = request.args.get("start", ""), request.args.get("end", "")
         start, end, errors = parse_range(start_raw, end_raw)
         for msg in errors:
@@ -157,6 +159,7 @@ def register(app, db):
 
     @app.route("/reports/export.csv")
     def reports_csv():
+        """Seçilen aralıktaki defect'leri CSV (Defect Log) olarak indirir."""
         start, end, errors = parse_range(request.args.get("start", ""),
                                          request.args.get("end", ""))
         if errors:

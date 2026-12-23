@@ -115,8 +115,10 @@ def logout():
 def roles(*allowed):
     """Rotayı verilen rollere (ve her zaman admin'e) açan dekoratör; diğerlerine 403."""
     def deco(f):
+        """Rota fonksiyonunu rol kontrolüyle sarar."""
         @wraps(f)
         def wrapper(*a, **k):
+            """İzinli rol değilse 403 döner, değilse rotayı çalıştırır."""
             if g.user["role"] not in allowed and g.user["role"] != "admin":
                 abort(403)
             return f(*a, **k)

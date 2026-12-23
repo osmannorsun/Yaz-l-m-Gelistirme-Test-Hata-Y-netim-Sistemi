@@ -1,0 +1,15 @@
+id;bulundugu_yer;onem;durum;baslik;duzeltme;dogrulama;kart
+B-01;Kod inceleme (#10);Minor;Kapandı;flake8 uyarıları (app.py);Kod PEP 8'e göre biçimlendirildi, flake8 0 bulgu;TC-109;#17
+B-02;Kod inceleme (#10);Major;Kapandı;SECRET_KEY sabit varsayılan değer;security.resolve_secret_key: ortam değişkeni ya da rastgele anahtar;TC-110;#17
+B-03;Kod inceleme (#10);Major;Kapandı;app.run(debug=True) sabit;TASKFLOW_DEBUG ile açılır, varsayılan kapalı;TC-111;#17
+B-04;Kod inceleme (#10);Major;Kapandı;POST formlarında CSRF koruması yok;security.py CSRF jetonu, tüm formlarda gizli alan;TC-112…TC-115;#17
+B-05;Kod inceleme (#10);Minor;Kapandı;priority/severity sunucuda doğrulanmıyor;task_flow.validate_task_form;TC-116, TC-117;#17
+B-06;Kod inceleme (#10);Minor;Kapandı;assign() developer kontrolü yapmıyor;task_flow.valid_assignee;TC-116…TC-118;#17
+B-07;Kod inceleme (#10);Info;Kapandı;move() içinde f-string SQL;live_at ayrı parametreli sorgu;TC-119;#17
+B-08;Kod inceleme (#10);Info;Kapandı;reports() çok iş yapıyor;Sorgular reporting.collect'e taşındı;TC-69…TC-82;#13
+B-09;Kod inceleme (#10);Info;Kapandı;reset.py onay sormadan siliyor;EVET / --yes onayı;TC-120;#17
+B-10;Kod inceleme (#10);Info;Kapandı;Atama geçmişinde eski/yeni kişi yok;task_flow.assign_note;TC-122;#17
+D-11;Test (TC-121, Hafta 8);Minor;Kapandı;reset.py tablosu olmayan veritabanında çöküyor (sqlite_sequence yok);Tablo varlığı kontrol ediliyor;TC-121;#17
+D-12;Ekran görüntüsü incelemesi (Hafta 8);Minor;Kapandı;Örnek veri yerel saat, uygulama UTC yazıyor; saatler 3 saat kayıyor;timeutil.py: veritabanı UTC, gösterim yerel;TC-135…TC-139;#17
+D-13;Gerçek servis denemesi (Hafta 8);Major;Kapandı;Groq Python istemcisini HTTP 403 ile engelliyor; AI analizi çalışmıyor;İstek TaskFlow/1.0 kimliğiyle gönderiliyor;TC-140 + gerçek Groq çağrısı (evidence/ai_yanit_kaydi_groq.txt);#31
+D-14;Gerçek servis denemesi (Hafta 8);Minor;Kapandı;max_tokens=600 düşünen modelde yanıtı kesebiliyor (finish_reason=length);ai.MAX_TOKENS=1500;TC-125 + gerçek Groq çağrısı;#31

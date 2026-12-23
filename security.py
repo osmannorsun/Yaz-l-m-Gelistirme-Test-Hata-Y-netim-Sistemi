@@ -50,12 +50,14 @@ def register(app):
     from flask import abort, request, session
 
     def csrf_token():
+        """Oturumdaki CSRF jetonunu döndürür; yoksa üretir."""
         if CSRF_SESSION_KEY not in session:
             session[CSRF_SESSION_KEY] = new_token()
         return session[CSRF_SESSION_KEY]
 
     @app.before_request
     def check_csrf():
+        """Güvenli olmayan isteklerde CSRF jetonunu doğrular; geçersizse 400."""
         if not csrf_ok(request.method, session.get(CSRF_SESSION_KEY),
                        request.form.get(CSRF_FIELD)):
             abort(400, description="CSRF jetonu eksik veya geçersiz. Sayfayı yenileyin.")
